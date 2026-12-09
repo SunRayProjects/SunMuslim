@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SunMuslim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap">
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#111;--mute:#6a6a66;--line:#e2e1da;--acc:#111;--onAcc:#fff;--tr:#555;--ar:30px;--sw:236px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0c0b;--card:#161614;--ink:#f1efe8;--mute:#9a988f;--line:#2a2a26;--acc:#ffd400;--onAcc:#111;--tr:#ffd400}}
+:root[data-theme="dark"]{--bg:#0c0c0b;--card:#161614;--ink:#f1efe8;--mute:#9a988f;--line:#2a2a26;--acc:#ffd400;--onAcc:#111;--tr:#ffd400}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif}
+body.sc{--sw:72px}
+h1{font:500 12px 'IBM Plex Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+h2{font:700 34px/1.15 'Playfair Display',Georgia,serif;margin:0 0 24px}
+h2:after{content:"";display:block;width:44px;height:4px;background:var(--acc);margin-top:12px;border-radius:2px}
+.hd{font-weight:600;font-variant-numeric:tabular-nums}
+main{margin-left:var(--sw);padding:32px 36px 48px;transition:margin .2s}
+.wrap{max-width:760px}
+.side{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:width .2s;overflow:hidden;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding:0 18px;height:72px;flex:none}
+.logo{width:36px;height:36px;flex:none;color:var(--acc)}
+.bn{font:700 21px 'Playfair Display',Georgia,serif;white-space:nowrap}
+.nv{display:flex;flex-direction:column;flex:1;padding-top:6px}
+.nv a{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:2px 12px;color:var(--ink);text-decoration:none;border-radius:10px;white-space:nowrap}
+.nv a svg{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nv a span{font-size:15px;font-weight:500}
+.nv a:hover{background:var(--line)}
+.nv a.act{background:var(--acc);color:var(--onAcc)}
+.nv a.act span{font-weight:600}
+body.sc .bn,body.sc .nv span{display:none}
+#sideBtn{align-self:flex-start;flex:none;width:48px;height:48px;padding:0;margin:12px;display:flex;align-items:center;justify-content:center;background:none;border:1px solid var(--line);border-radius:10px;font-size:20px;line-height:1}
+.view{display:none}.view.act{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.mute{color:var(--mute);font-size:14px}
+.hero{background:var(--acc);color:var(--onAcc);padding:26px;margin-bottom:16px;border-radius:16px}
+.big{font:600 62px/1 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row.on{font-weight:700;background:var(--acc);color:var(--onAcc);margin:2px -10px;padding:12px 10px;border:0;border-radius:8px}
+.item{cursor:pointer}.item:hover{background:var(--line)}
+.ar{font-family:Amiri,'Traditional Arabic',serif;font-size:var(--ar);line-height:2;direction:rtl;text-align:right}
+.ayah{padding:16px 0;border-bottom:1px solid var(--line)}.ayah:last-child{border:0}
+.tr{color:var(--tr);font-size:15px;font-style:italic;margin:2px 0 6px}
+.num{display:inline-block;min-width:30px;height:30px;background:var(--acc);color:var(--onAcc);font:600 13px/30px 'IBM Plex Sans';text-align:center;padding:0 6px;margin-right:6px;border-radius:6px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:10px 14px;max-width:100%;border-radius:8px}
+button{cursor:pointer;font-weight:600;font-size:14px}
+button.p{background:var(--acc);color:var(--onAcc);border-color:var(--acc)}button:hover{filter:brightness(.93)}
+input#qsearch{width:100%;margin-bottom:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+audio{width:100%;margin:8px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.col{border:1px solid var(--line);border-radius:12px;padding:18px 16px;cursor:pointer;background:var(--card);font:600 16px 'IBM Plex Sans'}
+.col.on,.col:hover{background:var(--acc);color:var(--onAcc);border-color:var(--acc)}
+.compass{width:280px;height:280px;margin:14px auto;position:relative;border:2px solid var(--ink);border-radius:50%;background:var(--card)}
+.compass:before,.compass:after{content:"";position:absolute;background:var(--line)}
+.compass:before{left:50%;top:14px;bottom:14px;width:1px}.compass:after{top:50%;left:14px;right:14px;height:1px}
+.compass.ok{background:var(--acc);border-color:var(--acc)}
+.compass .n{position:absolute;left:50%;top:-22px;margin-left:-5px;font:700 13px 'IBM Plex Sans';color:var(--mute)}
+.needle{position:absolute;inset:0;transition:transform .25s}
+.needle i{position:absolute;left:50%;top:44px;margin-left:-13px;border:13px solid transparent;border-bottom:96px solid var(--ink);border-top:0}
+.compass.ok .needle i{border-bottom-color:var(--onAcc)}
+.needle b{position:absolute;left:50%;top:14px;margin-left:-12px;font-size:24px;line-height:1;z-index:1}
+.dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;background:var(--ink);border-radius:50%}
+.ctr{text-align:center}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}
+.grade{font:600 11px 'IBM Plex Sans';background:var(--acc);color:var(--onAcc);padding:3px 8px;margin-right:6px;border-radius:4px}
+.err{font-weight:600;border-left:4px solid var(--acc);padding-left:10px}
+.chk{display:flex;align-items:center;gap:6px}.chk input{width:auto;margin:0}
+@media (max-width:760px){
+ body{--sw:0px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ main{padding:22px 16px;margin-left:0}
+ .side{top:auto;width:100%;height:calc(68px + env(safe-area-inset-bottom));flex-direction:row;border-right:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .brand,#sideBtn{display:none}.nv{flex-direction:row;padding:6px 6px 0}
+ .nv a{flex:1;flex-direction:column;justify-content:center;gap:2px;padding:6px 0;margin:0 3px}
+ body.sc .nv span{display:block}.nv span{font-size:11px!important}
+ .big{font-size:52px}h2{font-size:28px}
+}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="brand"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="6" fill="currentColor" stroke="none"/><path d="M26 16h4.5M23.07 23.07l3.19 3.19M16 26v4.5M8.93 23.07l-3.19 3.19M6 16H1.5M8.93 8.93L5.74 5.74M16 6V1.5M23.07 8.93l3.19-3.19"/></svg><div class="bn">SunMuslim</div></div>
+  <nav class="nv">
+    <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="n_prayer"></span></a>
+    <a href="#quran" data-v="quran"><svg viewBox="0 0 24 24"><path d="M4 4h14v16H6a2 2 0 0 1-2-2zM8 4v16"/></svg><span data-t="n_quran"></span></a>
+    <a href="#hadith" data-v="hadith"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><span data-t="n_hadith"></span></a>
+    <a href="#qibla" data-v="qibla"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M12 6l3 6-3 6-3-6z"/></svg><span data-t="n_qibla"></span></a>
+    <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><rect x="14" y="5" width="4" height="4"/><rect x="6" y="15" width="4" height="4"/></svg><span data-t="n_set"></span></a>
+  </nav>
+  <button id="sideBtn" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</aside>
+
+<main><div class="wrap">
+<section class="view act" id="home">
+  <h1>SunMuslim</h1><h2 data-t="h_prayer"></h2>
+  <div class="hero"><div id="place" style="opacity:.85"></div>
+    <div id="nname" class="hd" style="font-size:18px"></div><div class="big" id="ntime">--:--</div><div id="nleft"></div></div>
+  <div class="card" id="times"></div>
+  <div class="card"><div id="locnote" class="mute"></div>
+    <div class="bar" style="margin:12px 0 0"><button class="p" id="relocate" data-t="refresh"></button>
+    <select id="sCity"></select></div></div>
+</section>
+
+<section class="view" id="quran">
+  <h1 data-t="n_quran"></h1><h2 id="qtitle"></h2>
+  <div id="qlist"><input id="qsearch" data-ph="q_search"><div class="card" id="qrows"></div></div>
+  <div id="qread" style="display:none">
+    <div class="bar"><button id="qback" data-t="back_s"></button><select id="rec"></select></div>
+    <div class="card"><audio id="aud" controls preload="none"></audio>
+      <div class="bar"><button class="p" id="dl" data-t="dl"></button><span class="mute" id="dlst"></span></div>
+      <div class="bar"><label class="chk"><input type="checkbox" id="tTr" checked><span data-t="tr"></span></label>
+      <label class="chk"><input type="checkbox" id="tTl" checked><span data-t="tl"></span></label></div></div>
+    <div class="card" id="ayahs"></div>
+    <div class="bar"><button id="qprev" data-t="prev"></button><button id="qnext" data-t="next_s"></button></div>
+  </div>
+</section>
+
+<section class="view" id="hadith">
+  <h1 data-t="n_hadith"></h1><h2 id="htitle" data-t="collections"></h2>
+  <div class="cols" id="hcols"></div>
+  <div class="bar"><span class="mute" data-t="h_lang"></span><select id="hlang"></select></div>
+  <div class="mute" id="hstat" style="margin-bottom:12px"></div>
+  <div class="card" id="hbooks" style="display:none"></div>
+  <div id="hlist"></div>
+</section>
+
+<section class="view" id="qibla">
+  <h1 data-t="n_qibla"></h1><h2 data-t="q_title"></h2>
+  <div class="card ctr">
+    <div class="compass" id="comp"><span class="n" data-t="north"></span><div class="needle" id="needle"><b>🕋</b><i></i></div><div class="dot"></div></div>
+    <div class="hd" style="font-size:34px;font-weight:700" id="qdeg">—</div>
+    <div class="mute" id="qinfo"></div>
+    <p><button class="p" id="qbtn" data-t="comp_on"></button></p>
+    <div class="mute" id="qnote"></div>
+  </div>
+</section>
+
+<section class="view" id="settings">
+  <h1 data-t="n_set"></h1><h2 data-t="n_set"></h2>
+  <div class="card">
+    <div class="set"><span data-t="s_lang"></span><select id="sLang"><option value="ru">Русский</option><option value="en">English</option></select></div>
+    <div class="set"><span data-t="s_theme"></span><select id="sTheme"><option value="auto" data-t="th_auto"></option><option value="light" data-t="th_light"></option><option value="dark" data-t="th_dark"></option></select></div>
+    <div class="set"><span data-t="s_size"></span><select id="sSize"><option value="24" data-t="sz_s"></option><option value="30" data-t="sz_m"></option><option value="40" data-t="sz_l"></option></select></div>
+    <div class="set"><span data-t="s_method"></span><select id="sMethod"><option value="18,17" data-t="m_mwl"></option><option value="15,15">ISNA</option><option value="19.5,17.5" data-t="m_egy"></option><option value="18.5,0" data-t="m_umm"></option></select></div>
+    <div class="set"><span>Asr</span><select id="sAsr"><option value="1" data-t="a_std"></option><option value="2" data-t="a_han"></option></select></div>
+    <div class="set"><span data-t="s_rec"></span><select id="sRec"></select></div>
+  </div>
+</section>
+</div></main>
+
+<script>
+var $=function(i){return document.getElementById(i)},D=Math.PI/180;
+var S={lang:((navigator.language||'en').slice(0,2)==='ru'?'ru':'en'),theme:'auto',size:'30',method:'18,17',asr:'1',rec:'ar.alafasy',side:'open',city:'auto'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sm')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('sm',JSON.stringify(S))}catch(e){}}
+function fix(a,b){return a-b*Math.floor(a/b)}
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+
+/* ===== ПЕРЕВОД ИНТЕРФЕЙСА ===== */
+var T={
+n_prayer:['Намаз','Prayer'],n_quran:['Коран','Quran'],n_hadith:['Хадисы','Hadith'],n_qibla:['Кибла','Qibla'],n_set:['Настройки','Settings'],
+h_prayer:['Время намаза','Prayer times'],refresh:['Обновить геолокацию','Refresh location'],
+q_search:['Поиск суры: название или номер','Search surah: name or number'],back_s:['← Все суры','← All surahs'],dl:['Скачать озвучку','Download audio'],
+tr:['Перевод','Translation'],tl:['Транскрипция','Transliteration'],prev:['← Предыдущая','← Previous'],next_s:['Следующая →','Next →'],
+collections:['Сборники','Collections'],h_lang:['Язык перевода','Translation language'],q_title:['Компас Каабы','Kaaba compass'],north:['С','N'],comp_on:['Включить компас','Enable compass'],
+s_lang:['Язык','Language'],s_theme:['Тема','Theme'],th_auto:['Как в системе','System'],th_light:['Светлая','Light'],th_dark:['Тёмная','Dark'],
+s_size:['Размер арабского текста','Arabic text size'],sz_s:['Мелкий','Small'],sz_m:['Средний','Medium'],sz_l:['Крупный','Large'],
+s_method:['Метод расчёта','Calculation method'],m_mwl:['Всемирная лига мусульман','Muslim World League'],m_egy:['Египет','Egypt'],m_umm:['Умм аль-Кура','Umm al-Qura'],
+a_std:['Шафии, малики, ханбали','Shafi’i, Maliki, Hanbali'],a_han:['Ханафи','Hanafi'],s_rec:['Чтец по умолчанию','Default reciter'],
+surahs:['Суры','Surahs'],ayahs:['аятов','ayahs'],meccan:['Мекканская','Meccan'],medinan:['Мединская','Medinan'],
+next:['Следующий','Next'],tomorrow:['завтра','tomorrow'],in:['через','in'],hh:['ч','h'],mm:['мин','min'],
+p0:['Фаджр','Fajr'],p1:['Восход','Sunrise'],p2:['Зухр','Dhuhr'],p3:['Аср','Asr'],p4:['Магриб','Maghrib'],p5:['Иша','Isha'],
+auto:['Автоматически','Automatic'],
+g_search:['Определяем местоположение…','Finding your location…'],
+g_gps:['Ваше местоположение','Your location'],g_ip:['Приблизительно (по IP)','Approximate (by IP)'],g_man:['Выбранный город','Selected city'],
+g_gps_n:['Координаты обновляются автоматически. Точность около {a} м.','Coordinates update automatically. Accuracy about {a} m.'],
+g_den:['Доступ к геолокации запрещён. Разрешите его для этого сайта (значок замка рядом с адресом), затем нажмите «Обновить геолокацию». Пока показано примерное место по IP.','Location access is blocked. Allow it for this site (lock icon next to the address), then press “Refresh location”. An approximate place by IP is shown meanwhile.'],
+g_una:['Устройство не смогло определить местоположение (на компьютере включите службы геолокации в системе). Показано примерное место по IP.','The device could not determine your location (on a computer, enable system location services). An approximate place by IP is shown.'],
+g_tmo:['Определение заняло слишком много времени. Показано примерное место по IP, точное придёт, когда устройство его найдёт.','Location lookup took too long. An approximate place by IP is shown; the precise one will replace it when found.'],
+g_file:['Геолокация не работает, если открыть файл напрямую. Откройте сайт по https:// или через localhost. Показано примерное место по IP.','Geolocation does not work when the file is opened directly. Open the site via https:// or localhost. An approximate place by IP is shown.'],
+g_none:['Не удалось определить место. Выберите город ниже.','Could not detect your location. Choose a city below.'],
+comp_wait:['Ждём геолокацию…','Waiting for location…'],deg:['° от севера','° from north'],
+dist:['До Каабы около {d} км','About {d} km to the Kaaba'],
+comp_note:['Держите телефон горизонтально. Когда блок станет цветным, вы смотрите в сторону Каабы.','Hold the phone flat. When the block changes colour you are facing the Kaaba.'],
+comp_no:['Датчик компаса не отвечает. Стрелка показывает угол от севера. Откройте сайт на телефоне.','The compass sensor is not responding. The arrow shows the angle from north. Open the site on a phone.'],
+comp_den:['Доступ к компасу не разрешён.','Compass access was not granted.'],
+loading:['Загрузка…','Loading…'],q_fail:['Не удалось загрузить данные. Проверьте интернет.','Could not load data. Check your connection.'],
+none:['Ничего не найдено','Nothing found'],dling:['Скачиваем…','Downloading…'],done:['Готово','Done'],direct:['Открываем файл напрямую…','Opening the file directly…'],
+translit_note:['Транскрипция приблизительная, автоматическая.','Transliteration is approximate and automatic.'],
+h_pick:['Выберите сборник.','Choose a collection.'],h_load:['Загружаем сборник, это может занять до минуты…','Loading collection, this can take up to a minute…'],
+h_books:['Выберите книгу.','Choose a book.'],h_back:['← К книгам','← Books'],h_more:['Показать ещё','Show more'],h_only_ar:['Только арабский','Arabic only'],
+c_bukhari:['Сахих аль-Бухари','Sahih al-Bukhari'],c_muslim:['Сахих Муслим','Sahih Muslim'],c_nawawi:['40 хадисов ан-Навави','Nawawi’s 40 Hadith'],c_riyadussalihin:['Риад ас-салихин','Riyad as-Salihin']
+};
+function t(k,r){var s=(T[k]||[k,k])[S.lang==='ru'?0:1];if(r)for(var x in r)s=s.replace('{'+x+'}',r[x]);return s}
+function applyLang(){document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.dataset.t)});
+  document.querySelectorAll('[data-ph]').forEach(function(e){e.placeholder=t(e.dataset.ph)});
+  $('qtitle').textContent=cur?surahName(cur):t('surahs');
+  renderCities();renderGeo();renderTimes();updateQibla();
+  if(surahs&&!cur)drawSurahs($('qsearch').value);if(cur)openSurah(cur,true);
+  drawHCols();if(hcols&&hsel){fillLang();loadCollection()}}
+
+var SR='Аль-Фатиха,Аль-Бакара,Али Имран,Ан-Ниса,Аль-Маида,Аль-Ан’ам,Аль-А’раф,Аль-Анфаль,Ат-Тауба,Юнус,Худ,Юсуф,Ар-Ра’д,Ибрахим,Аль-Хиджр,Ан-Нахль,Аль-Исра,Аль-Кахф,Марьям,Та Ха,Аль-Анбия,Аль-Хаджж,Аль-Муминун,Ан-Нур,Аль-Фуркан,Аш-Шуара,Ан-Намль,Аль-Касас,Аль-Анкабут,Ар-Рум,Лукман,Ас-Саджда,Аль-Ахзаб,Саба,Фатыр,Йа Син,Ас-Саффат,Сад,Аз-Зумар,Гафир,Фуссылат,Аш-Шура,Аз-Зухруф,Ад-Духан,Аль-Джасия,Аль-Ахкаф,Мухаммад,Аль-Фатх,Аль-Худжурат,Каф,Аз-Зарият,Ат-Тур,Ан-Наджм,Аль-Камар,Ар-Рахман,Аль-Вакиа,Аль-Хадид,Аль-Муджадаля,Аль-Хашр,Аль-Мумтахана,Ас-Сафф,Аль-Джумуа,Аль-Мунафикун,Ат-Тагабун,Ат-Талак,Ат-Тахрим,Аль-Мульк,Аль-Калям,Аль-Хакка,Аль-Ма’ариджи,Нух,Аль-Джинн,Аль-Музаммиль,Аль-Муддассир,Аль-Кыяма,Аль-Инсан,Аль-Мурсалят,Ан-Наба,Ан-Нази’ат,’Абаса,Ат-Таквир,Аль-Инфитар,Аль-Мутаффифин,Аль-Иншикак,Аль-Бурудж,Ат-Тарик,Аль-А’ля,Аль-Гашия,Аль-Фаджр,Аль-Баляд,Аш-Шамс,Аль-Ляйль,Ад-Духа,Аш-Шарх,Ат-Тин,Аль-’Алак,Аль-Кадр,Аль-Баййина,Аз-Зальзаля,Аль-’Адият,Аль-Кари’а,Ат-Такясур,Аль-’Аср,Аль-Хумаза,Аль-Филь,Курайш,Аль-Ма’ун,Аль-Кяусар,Аль-Кафирун,Ан-Наср,Аль-Масад,Аль-Ихляс,Аль-Фаляк,Ан-Нас'.split(',');
+function surahName(n){var s=surahs&&surahs[n-1];return n+'. '+(S.lang==='ru'?SR[n-1]:(s?s.englishName:''))}
+var TL=[['sh','ш'],['kh','х'],['gh','г'],['th','с'],['dh','з'],['ch','ч'],['aa','а'],['ee','и'],['oo','у'],['ii','и'],['uu','у'],['ai','ай'],['au','ау'],['a','а'],['b','б'],['c','к'],['d','д'],['e','е'],['f','ф'],['g','г'],['h','х'],['i','и'],['j','дж'],['k','к'],['l','л'],['m','м'],['n','н'],['o','о'],['p','п'],['q','к'],['r','р'],['s','с'],['t','т'],['u','у'],['v','в'],['w','в'],['x','кс'],['y','й'],['z','з']];
+function toRu(s){s=s.toLowerCase();var o='',i=0,m,k;while(i<s.length){m=null;for(k=0;k<TL.length;k++){if(s.substr(i,TL[k][0].length)===TL[k][0]){m=TL[k];break}}
+  if(m){o+=m[1];i+=m[0].length}else{o+=s[i]==="'"?'’':s[i];i++}}return o}
+
+/* ===== НАВИГАЦИЯ И БОКОВАЯ ПАНЕЛЬ ===== */
+function route(){var h=(location.hash||'#home').slice(1);if(!$(h))h='home';
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('act',v.id===h)});
+  document.querySelectorAll('.nv a').forEach(function(a){a.classList.toggle('act',a.dataset.v===h)});
+  if(h==='quran'&&!surahs)loadSurahs();if(h==='hadith'&&!hcols)loadHadithIndex();scrollTo(0,0)}
+addEventListener('hashchange',route);
+$('sideBtn').onclick=function(){S.side=S.side==='open'?'closed':'open';save();document.body.classList.toggle('sc',S.side==='closed')};
+
+/* ===== НАСТРОЙКИ ===== */
+var RECS=[['ar.alafasy','Mishary Alafasy / Мишари аль-Афаси'],['ar.abdurrahmaansudais','As-Sudais / ас-Судайс'],['ar.husary','Al-Husary / аль-Хусари'],['ar.minshawi','Al-Minshawi / аль-Миншави'],['ar.abdulbasitmurattal','Abdul Basit / Абдуль-Басит'],['ar.hudhaify','Al-Hudhaify / аль-Худейфи']];
+var ropts=RECS.map(function(r){return'<option value="'+r[0]+'">'+r[1]+'</option>'}).join('');$('rec').innerHTML=ropts;$('sRec').innerHTML=ropts;
+function applySettings(){var r=document.documentElement;
+  if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);
+  r.style.setProperty('--ar',S.size+'px');document.body.classList.toggle('sc',S.side==='closed');
+  $('sLang').value=S.lang;$('sTheme').value=S.theme;$('sSize').value=S.size;$('sMethod').value=S.method;$('sAsr').value=S.asr;$('sRec').value=S.rec;$('rec').value=S.rec}
+[['sLang','lang'],['sTheme','theme'],['sSize','size'],['sMethod','method'],['sAsr','asr'],['sRec','rec']].forEach(function(p){
+  $(p[0]).addEventListener('change',function(e){S[p[1]]=e.target.value;save();applySettings();if(p[1]==='lang')applyLang();else renderTimes()})});
+
+/* ===== ГЕОЛОКАЦИЯ ===== */
+var CITIES=[['21.4225,39.8262','Мекка','Mecca'],['24.4672,39.6111','Медина','Medina'],['55.7558,37.6173','Москва','Moscow'],['55.7887,49.1221','Казань','Kazan'],['43.2220,76.8512','Алматы','Almaty'],['41.2995,69.2401','Ташкент','Tashkent'],['41.0082,28.9784','Стамбул','Istanbul'],['51.5074,-0.1278','Лондон','London'],['40.7128,-74.0060','Нью-Йорк','New York']];
+function renderCities(){$('sCity').innerHTML='<option value="auto">'+t('auto')+'</option>'+CITIES.map(function(c){return'<option value="'+c[0]+'">'+(S.lang==='ru'?c[1]:c[2])+'</option>'}).join('');$('sCity').value=S.city}
+$('sCity').addEventListener('change',function(e){S.city=e.target.value;save();startGeo()});
+var loc=null,watchId=null,gnote='',gdata={};
+function renderGeo(){$('locnote').textContent=gnote&&T[gnote]?t(gnote,gdata):gnote;
+  if(loc){var lbl=loc.src==='gps'?'g_gps':loc.src==='ip'?'g_ip':'g_man';$('place').textContent=t(lbl)+': '+(loc.name||(loc.lat.toFixed(3)+'°, '+loc.lng.toFixed(3)+'°'))}else $('place').textContent=t('g_search')}
+function setLoc(o,note,d){loc=o;gnote=note||'';gdata=d||{};renderGeo();renderTimes();updateQibla()}
+function ipFallback(reason){
+  if(loc&&loc.src==='gps')return;
+  function use(j){if(loc&&loc.src==='gps')return;setLoc({lat:+j.latitude,lng:+j.longitude,src:'ip',name:j.city},reason)}
+  getJSON('https://ipwho.is/').then(function(j){if(!j||j.success===false)throw 0;use(j)})
+  .catch(function(){return getJSON('https://ipapi.co/json/').then(use)})
+  .catch(function(){if(!loc)setLoc(null,'g_none')})}
+function startGeo(){
+  if(watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watchId);watchId=null}
+  if(S.city!=='auto'){var nm=CITIES.filter(function(x){return x[0]===S.city})[0],c=S.city.split(',');
+    setLoc({lat:+c[0],lng:+c[1],src:'man',name:nm?(S.lang==='ru'?nm[1]:nm[2]):''},'');return}
+  setLoc(null,'');
+  if(location.protocol==='file:'){gnote='g_file';renderGeo();ipFallback('g_file');return}
+  if(!navigator.geolocation){gnote='g_una';renderGeo();ipFallback('g_una');return}
+  var ok=function(p){setLoc({lat:p.coords.latitude,lng:p.coords.longitude,src:'gps'},'g_gps_n',{a:Math.round(p.coords.accuracy)})};
+  var bad=function(e){var key=e.code===1?'g_den':e.code===3?'g_tmo':'g_una';
+    if(!loc||loc.src!=='gps'){gnote=key;renderGeo();ipFallback(key)}};
+  navigator.geolocation.getCurrentPosition(ok,bad,{enableHighAccuracy:false,timeout:45000,maximumAge:600000});
+  watchId=navigator.geolocation.watchPosition(ok,function(e){if(e.code===1)bad(e)},{enableHighAccuracy:false,maximumAge:20000,timeout:120000})}
+$('relocate').addEventListener('click',function(){S.city='auto';save();$('sCity').value='auto';startGeo()});
+
+/* ===== ВРЕМЯ НАМАЗА ===== */
+function sunPos(jd){var d=jd-2451545,g=fix(357.529+.98560028*d,360),q=fix(280.459+.98564736*d,360),
+  L=fix(q+1.915*Math.sin(g*D)+.02*Math.sin(2*g*D),360),e=23.439-3.6e-7*d,
+  RA=Math.atan2(Math.cos(e*D)*Math.sin(L*D),Math.cos(L*D))/D/15;
+  return{decl:Math.asin(Math.sin(e*D)*Math.sin(L*D))/D,eqt:q/15-fix(RA,24)}}
+function julian(y,m,d){if(m<=2){y--;m+=12}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function calc(date,lat,lng,tzo){
+  var p=S.method.split(',').map(Number),jd=julian(date.getFullYear(),date.getMonth()+1,date.getDate())-lng/360,s=sunPos(jd+.5),noon=12+tzo-lng/15-s.eqt;
+  function ang(a,dir){var c=(-Math.sin(a*D)-Math.sin(s.decl*D)*Math.sin(lat*D))/(Math.cos(s.decl*D)*Math.cos(lat*D));return(c>1||c<-1)?NaN:noon+dir*Math.acos(c)/D/15}
+  var aa=-Math.atan(1/(Number(S.asr)+Math.tan(Math.abs(lat-s.decl)*D)))/D,ma=ang(.833,1);
+  return[ang(p[0],-1),ang(.833,-1),noon+.0167,ang(aa,1),ma,p[1]===0?ma+1.5:ang(p[1],1)]}
+function hm(h){if(isNaN(h))return'—';var m=Math.round(fix(h,24)*60),H=Math.floor(m/60)%24,M=m%60;return(H<10?'0':'')+H+':'+(M<10?'0':'')+M}
+function renderTimes(){if(!loc){$('times').innerHTML='';$('nname').textContent='';$('ntime').textContent='--:--';$('nleft').textContent='';return}
+  var now=new Date(),R=calc(now,loc.lat,loc.lng,-now.getTimezoneOffset()/60),c=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600,nx=-1;
+  for(var i=0;i<6;i++){if(i!==1&&R[i]>c){nx=i;break}}
+  $('times').innerHTML=R.map(function(v,i){return'<div class="row'+(i===nx?' on':'')+'"><span class="hd">'+t('p'+i)+'</span><span class="hd">'+hm(v)+'</span></div>'}).join('');
+  var tm=nx<0?R[0]+24:R[nx],left=Math.max(0,Math.round((tm-c)*60));
+  $('nname').textContent=t('next')+': '+t('p'+(nx<0?0:nx))+(nx<0?' ('+t('tomorrow')+')':'');$('ntime').textContent=hm(tm);
+  $('nleft').textContent=t('in')+' '+Math.floor(left/60)+' '+t('hh')+' '+left%60+' '+t('mm')}
+setInterval(renderTimes,20000);
+
+/* ===== КИБЛА ===== */
+var KL=21.4225*D,KG=39.8262,qb=null,heading=null;
+function updateQibla(){if(!loc){$('qinfo').textContent=t('comp_wait');if(!$('qnote').dataset.m)$('qnote').textContent=t('comp_note');return}
+  var p1=loc.lat*D,dl=(KG-loc.lng)*D;qb=fix(Math.atan2(Math.sin(dl),Math.cos(p1)*Math.tan(KL)-Math.sin(p1)*Math.cos(dl))/D,360);
+  var a=Math.pow(Math.sin((KL-p1)/2),2)+Math.cos(p1)*Math.cos(KL)*Math.pow(Math.sin(dl/2),2);
+  $('qdeg').textContent=Math.round(qb)+t('deg');$('qinfo').textContent=t('dist',{d:Math.round(12742*Math.asin(Math.sqrt(a))).toLocaleString(S.lang)});
+  if(!$('qnote').dataset.m)$('qnote').textContent=t('comp_note');drawNeedle()}
+function drawNeedle(){if(qb===null)return;var rot=heading===null?qb:fix(qb-heading,360);$('needle').style.transform='rotate('+rot+'deg)';
+  var ok=heading!==null&&(rot<5||rot>355);$('comp').classList.toggle('ok',ok);if(ok&&navigator.vibrate&&!drawNeedle.v){navigator.vibrate(40);drawNeedle.v=1}if(!ok)drawNeedle.v=0}
+function onOri(e){var h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
+  else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))h=360-e.alpha;
+  if(h!==null){heading=fix(h+((screen.orientation&&screen.orientation.angle)||0),360);drawNeedle()}}
+function note(k){$('qnote').dataset.m=1;$('qnote').textContent=t(k)}
+$('qbtn').addEventListener('click',function(){
+  function go(){addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);$('qbtn').style.display='none';setTimeout(function(){if(heading===null)note('comp_no')},2500)}
+  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(function(r){r==='granted'?go():note('comp_den')}).catch(function(){note('comp_no')});
+  else if(window.DeviceOrientationEvent)go();else note('comp_no')});
+
+/* ===== КОРАН ===== */
+var surahs=null,cur=0;
+function loadSurahs(){$('qrows').textContent=t('loading');getJSON('https://api.alquran.cloud/v1/surah').then(function(j){surahs=j.data;drawSurahs('')}).catch(function(){$('qrows').innerHTML='<span class="err">'+t('q_fail')+'</span>'})}
+function drawSurahs(q){q=q.toLowerCase().trim();
+  var rows=surahs.filter(function(s){var ru=SR[s.number-1].toLowerCase();return!q||String(s.number)===q||s.englishName.toLowerCase().indexOf(q)>-1||ru.indexOf(q)>-1||s.name.indexOf(q)>-1}).map(function(s){
+    return'<div class="row item" data-n="'+s.number+'"><span><span class="num">'+s.number+'</span> <b>'+esc(S.lang==='ru'?SR[s.number-1]:s.englishName)+'</b><div class="mute">'+t(s.revelationType==='Meccan'?'meccan':'medinan')+' · '+s.numberOfAyahs+' '+t('ayahs')+'</div></span><span class="ar" style="font-size:26px;line-height:1.4">'+esc(s.name.replace('سورة ',''))+'</span></div>'}).join('');
+  $('qrows').innerHTML=rows||t('none')}
+$('qsearch').addEventListener('input',function(e){if(surahs)drawSurahs(e.target.value)});
+$('qrows').addEventListener('click',function(e){var r=e.target.closest('.item');if(r)openSurah(+r.dataset.n)});
+function audioUrl(n){return'https://cdn.islamic.network/quran/audio-surah/128/'+$('rec').value+'/'+n+'.mp3'}
+function openSurah(n,keep){cur=n;$('qlist').style.display='none';$('qread').style.display='block';$('qtitle').textContent=surahName(n);
+  if(!keep){$('aud').src=audioUrl(n);$('dlst').textContent='';scrollTo(0,0)}
+  $('ayahs').textContent=t('loading');var ed=S.lang==='ru'?'ru.kuliev':'en.sahih';
+  getJSON('https://api.alquran.cloud/v1/surah/'+n+'/editions/quran-uthmani,'+ed+',en.transliteration').then(function(j){
+    if(cur!==n)return;var ar=j.data[0].ayahs,tr=j.data[1].ayahs,tl=j.data[2].ayahs,bs=n!==1&&n!==9;
+    $('ayahs').innerHTML=(S.lang==='ru'?'<div class="mute" style="margin-bottom:8px">'+t('translit_note')+'</div>':'')+ar.map(function(a,i){var x=a.text;if(i===0&&bs)x=x.split(' ').slice(4).join(' ');
+      var tt=tl[i].text;if(S.lang==='ru')tt=toRu(tt);
+      return'<div class="ayah">'+(i===0&&bs?'<div class="ar" style="text-align:center">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'')+'<span class="num">'+a.numberInSurah+'</span><div class="ar">'+esc(x)+'</div><div class="tr tl">'+esc(tt)+'</div><div class="trn">'+esc(tr[i].text)+'</div></div>'}).join('');toggles()})
+  .catch(function(){$('ayahs').innerHTML='<span class="err">'+t('q_fail')+'</span>'})}
+function toggles(){document.querySelectorAll('.trn').forEach(function(e){e.style.display=$('tTr').checked?'':'none'});document.querySelectorAll('.tl').forEach(function(e){e.style.display=$('tTl').checked?'':'none'})}
+$('tTr').onchange=toggles;$('tTl').onchange=toggles;
+$('rec').addEventListener('change',function(){S.rec=$('rec').value;save();var tt=$('aud').currentTime,pl=!$('aud').paused;$('aud').src=audioUrl(cur);$('aud').currentTime=tt;if(pl)$('aud').play()});
+$('qback').onclick=function(){$('aud').pause();cur=0;$('qread').style.display='none';$('qlist').style.display='block';$('qtitle').textContent=t('surahs')};
+$('qprev').onclick=function(){if(cur>1)openSurah(cur-1)};$('qnext').onclick=function(){if(cur<114)openSurah(cur+1)};
+$('aud').addEventListener('ended',function(){if(cur<114){openSurah(cur+1);$('aud').play().catch(function(){})}});
+$('dl').addEventListener('click',function(){var url=audioUrl(cur),nm='surah-'+cur+'-'+$('rec').value+'.mp3';$('dlst').textContent=t('dling');
+  fetch(url).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();a.remove();$('dlst').textContent=t('done')})
+  .catch(function(){$('dlst').textContent=t('direct');open(url,'_blank')})});
+
+/* ===== ХАДИСЫ ===== */
+var HB='https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/',hcols=null,hdata=null,hshown=0,hsel='';
+var WANT=['bukhari','muslim','nawawi','riyadussalihin'];
+var LN={Russian:'Русский',English:'English',Arabic:'العربية'};
+function drawHCols(){$('hcols').innerHTML=WANT.filter(function(k){return!hcols||hcols[k]}).map(function(k){return'<div class="col'+(k===hsel?' on':'')+'" data-k="'+k+'">'+t('c_'+k)+'</div>'}).join('');
+  if(!hcols)$('hstat').textContent=t('loading');else if(!hsel)$('hstat').textContent=t('h_pick')}
+function loadHadithIndex(){drawHCols();getJSON(HB+'editions.json').then(function(j){hcols={};WANT.forEach(function(k){if(j[k]&&j[k].collection)hcols[k]=j[k].collection});drawHCols()})
+  .catch(function(){$('hstat').innerHTML='<span class="err">'+t('q_fail')+'</span>'})}
+function fillLang(){if(!hsel||!hcols)return;var l=hcols[hsel].filter(function(e){return e.language!=='Arabic'});
+  $('hlang').innerHTML=l.map(function(e){return'<option value="'+e.name+'">'+esc(LN[e.language]||e.language)+'</option>'}).join('')+'<option value="">'+t('h_only_ar')+'</option>';
+  var w=l.filter(function(e){return e.language===(S.lang==='ru'?'Russian':'English')})[0]||l.filter(function(e){return e.language==='English'})[0];if(w)$('hlang').value=w.name}
+$('hcols').addEventListener('click',function(e){var c=e.target.closest('.col');if(!c||!hcols)return;hsel=c.dataset.k;drawHCols();fillLang();loadCollection()});
+$('hlang').addEventListener('change',function(){if(hsel)loadCollection()});
+function loadCollection(){var ara=hcols[hsel].filter(function(e){return e.language==='Arabic'})[0],tr=$('hlang').value,key=hsel;
+  $('hstat').textContent=t('h_load');$('hlist').innerHTML='';$('hbooks').style.display='none';
+  Promise.all([ara?getJSON(HB+'editions/'+ara.name+'.min.json'):null,tr?getJSON(HB+'editions/'+tr+'.min.json'):null]).then(function(r){
+    if(key!==hsel)return;var A=r[0],Tr=r[1],base=Tr||A,meta=base.metadata||{},names=meta.section||{},det=meta.section_detail||{},amap={};
+    if(A&&Tr)A.hadiths.forEach(function(h){amap[h.hadithnumber]=h.text});
+    var all=base.hadiths.slice().sort(function(a,b){return a.hadithnumber-b.hadithnumber}),books=[];
+    Object.keys(names).filter(function(k){return names[k]&&String(names[k]).trim()}).sort(function(a,b){return a-b}).forEach(function(k){var d=det[k],list;
+      if(d&&d.hadithnumber_first!=null&&d.hadithnumber_last!=null)list=all.filter(function(h){return h.hadithnumber>=d.hadithnumber_first&&h.hadithnumber<=d.hadithnumber_last});
+      else list=all.filter(function(h){return h.reference&&String(h.reference.book)===k});
+      if(list.length)books.push({id:k,name:names[k],list:list})});
+    if(!books.length)books=[{id:'0',name:t('c_'+key),list:all}];
+    hdata={books:books,amap:amap,both:!!(A&&Tr),rtl:!Tr};
+    $('hbooks').style.display='block';
+    $('hbooks').innerHTML=books.map(function(b,i){return'<div class="row item" data-i="'+i+'"><span><span class="num">'+(b.id==='0'?'·':b.id)+'</span> '+esc(b.name)+'</span><span class="mute">'+b.list.length+'</span></div>'}).join('');
+    $('hstat').textContent=t('h_books')}).catch(function(){$('hstat').innerHTML='<span class="err">'+t('q_fail')+'</span>'})}
+$('hbooks').addEventListener('click',function(e){var r=e.target.closest('.item');if(r)showBook(+r.dataset.i)});
+function showBook(i){var b=hdata.books[i],arr=b.list;hshown=0;$('hbooks').style.display='none';
+  $('hlist').innerHTML='<div class="bar"><button id="hback">'+t('h_back')+'</button><b class="hd">'+esc(b.name)+'</b></div><div class="card" id="hbody"></div><button id="hmore" class="p">'+t('h_more')+'</button>';
+  $('hback').onclick=function(){$('hlist').innerHTML='';$('hbooks').style.display='block';scrollTo(0,0)};
+  function more(){var part=arr.slice(hshown,hshown+25);hshown+=25;
+    $('hbody').insertAdjacentHTML('beforeend',part.map(function(h){
+      var g=(h.grades||[]).map(function(x){return'<span class="grade">'+esc(x.grade)+'</span>'}).join(''),ar=hdata.both?hdata.amap[h.hadithnumber]:null;
+      return'<div class="ayah"><div class="mute" style="margin-bottom:6px">'+g+'№ '+esc(h.hadithnumber)+'</div>'+(ar?'<div class="ar" style="font-size:calc(var(--ar) - 4px)">'+esc(ar)+'</div>':'')+'<div'+(hdata.rtl?' class="ar"':'')+'>'+esc(h.text)+'</div></div>'}).join(''));
+    if(hshown>=arr.length)$('hmore').style.display='none'}
+  $('hmore').onclick=more;more();scrollTo(0,0)}
+
+applySettings();applyLang();route();startGeo();
+</script>
+</body>
+</html>
