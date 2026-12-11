@@ -83,6 +83,21 @@ audio{width:100%;margin:8px 0}
 .rc .ar span{display:inline-block;margin-left:8px}
 .w-ok{color:#2e9d5c}.w-close{color:#d99a00;text-decoration:underline wavy}.w-bad{color:#d23b3b;text-decoration:underline}.w-miss{color:#d23b3b;text-decoration:line-through}
 .rc ul{margin:8px 0 0;padding-left:20px}.rc li{margin:3px 0;font-size:14px}
+.wg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.w{grid-column:span 2;position:relative;min-height:168px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;overflow:hidden}
+.w.wide{grid-column:span 4}
+.w.acc{background:var(--acc);color:var(--onAcc);border-color:var(--acc)}
+.w.lnk{cursor:pointer}
+.w .wt{font:600 12px 'IBM Plex Sans';letter-spacing:.1em;text-transform:uppercase;opacity:.65;padding-right:30px}
+.w .wb{font:700 44px/1 'IBM Plex Sans';font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.w .wb small{font-size:15px;font-weight:600;letter-spacing:0;opacity:.75}
+.w .ws{font-size:14px;opacity:.8;margin-top:6px}
+.w .rz{position:absolute;top:10px;right:10px;width:28px;height:28px;padding:0;border-radius:50%;font-size:13px;line-height:1;background:transparent;color:inherit;border:1px solid currentColor;opacity:.4}
+.w .rz:hover{opacity:.9}
+.pb{height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 22%,transparent)}.pb i{display:block;height:100%;border-radius:4px;background:currentColor}
+.evl .row{padding:10px 0}.evl .row:first-child{padding-top:0}
+.bdg{font:600 12px 'IBM Plex Sans';border:1px solid var(--line);border-radius:20px;padding:4px 10px;white-space:nowrap}
+.bdg.on{background:var(--acc);color:var(--onAcc);border-color:var(--acc)}
 @media (max-width:760px){
  body{--sw:0px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
  main{padding:22px 16px;margin-left:0}
@@ -91,6 +106,7 @@ audio{width:100%;margin:8px 0}
  .nv a{flex:1;flex-direction:column;justify-content:center;gap:2px;padding:6px 0;margin:0 3px}
  body.sc .nv span{display:block}.nv span{font-size:11px!important}
  .big{font-size:52px}h2{font-size:28px}
+ .wg{grid-template-columns:repeat(2,1fr)}.w{grid-column:span 1;min-height:150px;padding:16px}.w.wide{grid-column:span 2}.w .wb{font-size:38px}
  .set{flex-direction:column;align-items:stretch;gap:8px}.set select{width:100%}
 }
 </style>
@@ -99,7 +115,8 @@ audio{width:100%;margin:8px 0}
 <aside class="side" id="side">
   <div class="brand"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="6" fill="currentColor" stroke="none"/><path d="M26 16h4.5M23.07 23.07l3.19 3.19M16 26v4.5M8.93 23.07l-3.19 3.19M6 16H1.5M8.93 8.93L5.74 5.74M16 6V1.5M23.07 8.93l3.19-3.19"/></svg><div class="bn">SunMuslim</div></div>
   <nav class="nv">
-    <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="n_prayer"></span></a>
+    <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6"/></svg><span data-t="n_home"></span></a>
+    <a href="#prayer" data-v="prayer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="n_prayer"></span></a>
     <a href="#quran" data-v="quran"><svg viewBox="0 0 24 24"><path d="M4 4h14v16H6a2 2 0 0 1-2-2zM8 4v16"/></svg><span data-t="n_quran"></span></a>
     <a href="#qibla" data-v="qibla"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M12 6l3 6-3 6-3-6z"/></svg><span data-t="n_qibla"></span></a>
     <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><rect x="14" y="5" width="4" height="4"/><rect x="6" y="15" width="4" height="4"/></svg><span data-t="n_set"></span></a>
@@ -109,6 +126,12 @@ audio{width:100%;margin:8px 0}
 
 <main><div class="wrap">
 <section class="view act" id="home">
+  <h1>SunMuslim</h1><h2 data-t="n_home"></h2>
+  <div class="wg" id="wg"></div>
+  <p class="mute" data-t="cal_note" style="margin-top:14px"></p>
+</section>
+
+<section class="view" id="prayer">
   <h1>SunMuslim</h1><h2 data-t="h_prayer"></h2>
   <div class="hero"><div id="place" style="opacity:.85"></div>
     <div id="nname" class="hd" style="font-size:18px"></div><div class="big" id="ntime">--:--</div><div id="nleft"></div></div>
@@ -152,13 +175,14 @@ audio{width:100%;margin:8px 0}
     <div class="set"><span data-t="s_method"></span><select id="sMethod"><option value="18,17" data-t="m_mwl"></option><option value="15,15">ISNA</option><option value="19.5,17.5" data-t="m_egy"></option><option value="18.5,0" data-t="m_umm"></option></select></div>
     <div class="set"><span>Asr</span><select id="sAsr"><option value="1" data-t="a_std"></option><option value="2" data-t="a_han"></option></select></div>
     <div class="set"><span data-t="s_rec"></span><select id="sRec"></select></div>
+    <div class="set"><span data-t="s_hadj"></span><select id="sHadj"><option value="-1" data-t="hadj_m"></option><option value="0">0</option><option value="1" data-t="hadj_p"></option></select></div>
   </div>
 </section>
 </div></main>
 
 <script>
 var $=function(i){return document.getElementById(i)},D=Math.PI/180;
-var S={lang:((navigator.language||'en').slice(0,2)==='ru'?'ru':'en'),theme:'auto',size:'30',method:'18,17',asr:'1',rec:'ar.alafasy',side:'open',city:'auto'};
+var S={lang:((navigator.language||'en').slice(0,2)==='ru'?'ru':'en'),theme:'auto',size:'30',method:'18,17',asr:'1',rec:'ar.alafasy',side:'open',city:'auto',hadj:'0',wsz:{},last:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('sm')||'{}'))}catch(e){}
 function save(){try{localStorage.setItem('sm',JSON.stringify(S))}catch(e){}}
 function fix(a,b){return a-b*Math.floor(a/b)}
@@ -167,7 +191,15 @@ function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.
 
 /* ===== ПЕРЕВОД ИНТЕРФЕЙСА ===== */
 var T={
-n_prayer:['Намаз','Prayer'],n_quran:['Коран','Quran'],n_hadith:['Хадисы','Hadith'],n_qibla:['Кибла','Qibla'],n_set:['Настройки','Settings'],
+n_home:['Главная','Home'],n_prayer:['Намаз','Prayer'],
+w_hijri:['Дата хиджры','Hijri date'],w_next:['Следующий намаз','Next prayer'],w_ram_to:['До Рамадана','Until Ramadan'],w_ram_in:['Рамадан идёт','Ramadan is on'],
+d_to:['дн.','days'],d_end:['дн. до конца','days left'],day_of:['День {k} из {n}','Day {k} of {n}'],today:['Сегодня','Today'],
+in_d:['через {n} дн.','in {n} days'],d_left:['ещё {n} дн.','{n} days left'],ongoing:['идёт','now'],w_events:['Ближайшие даты','Upcoming dates'],
+ev_fitr:['Ид аль-фитр','Eid al-Fitr'],ev_arafat:['День Арафа','Day of Arafah'],ev_adha:['Ид аль-адха (и дни ташрик)','Eid al-Adha (and Tashreeq days)'],ev_new:['Исламский Новый год','Islamic New Year'],ev_ashura:['Ашура','Ashura'],
+w_white:['Белые дни','White days'],w_white_s:['13–15 числа: сунна поститься','13th–15th: sunnah to fast'],w_jumah:['До джума','Until Jumu’ah'],w_jumah_s:['пятничная молитва','Friday prayer'],
+w_cont:['Продолжить чтение','Continue reading'],w_cont_s:['Нажмите, чтобы открыть суру','Tap to open the surah'],resize:['Изменить размер','Resize'],
+cal_note:['Даты по календарю Умм аль-Кура. Начало месяцев в вашей стране может отличаться на день: поправку можно задать в настройках.','Dates follow the Umm al-Qura calendar. Month starts in your country may differ by a day: you can adjust this in settings.'],
+s_hadj:['Поправка даты хиджры (дней)','Hijri date adjustment (days)'],hadj_m:['−1','−1'],hadj_p:['+1','+1'],n_quran:['Коран','Quran'],n_hadith:['Хадисы','Hadith'],n_qibla:['Кибла','Qibla'],n_set:['Настройки','Settings'],
 h_prayer:['Время намаза','Prayer times'],refresh:['Обновить геолокацию','Refresh location'],
 q_search:['Название суры, номер или аят','Surah name, number or verse'],ab_play:['Озвучить','Listen'],ab_pause:['Пауза','Pause'],ck:['Проверить чтение','Check recitation'],beta:['тест','beta'],pa_play:['Слушать суру','Play surah'],pa_pause:['Пауза','Pause'],pa_now:['Аят {n} из {m}','Verse {n} of {m}'],
 rc_listen:['Слушаю… читайте аят вслух','Listening… recite the verse aloud'],rc_score:['Совпало слов: {a} из {b} ({p}%)','Words matched: {a} of {b} ({p}%)'],rc_heard:['Распознано: ','Heard: '],
@@ -215,7 +247,7 @@ function applyLang(){document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.dataset.t)});
   document.querySelectorAll('[data-ph]').forEach(function(e){e.placeholder=t(e.dataset.ph)});
   $('qtitle').textContent=cur?surahName(cur):t('surahs');
-  renderCities();renderGeo();renderTimes();updateQibla();
+  renderCities();renderGeo();renderTimes();updateQibla();renderHome();
   if(surahs&&!cur)drawSurahs($('qsearch').value);if(cur)openSurah(cur,true);updateUI();
   }
 
@@ -239,9 +271,9 @@ var ropts=RECS.map(function(r){return'<option value="'+r[0]+'">'+r[1]+'</option>
 function applySettings(){var r=document.documentElement;
   if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);
   r.style.setProperty('--ar',S.size+'px');document.body.classList.toggle('sc',S.side==='closed');
-  $('sLang').value=S.lang;$('sTheme').value=S.theme;$('sSize').value=S.size;$('sMethod').value=S.method;$('sAsr').value=S.asr;$('sRec').value=S.rec;$('rec').value=S.rec}
-[['sLang','lang'],['sTheme','theme'],['sSize','size'],['sMethod','method'],['sAsr','asr'],['sRec','rec']].forEach(function(p){
-  $(p[0]).addEventListener('change',function(e){S[p[1]]=e.target.value;save();applySettings();if(p[1]==='lang')applyLang();else renderTimes()})});
+  $('sLang').value=S.lang;$('sTheme').value=S.theme;$('sSize').value=S.size;$('sMethod').value=S.method;$('sAsr').value=S.asr;$('sRec').value=S.rec;$('sHadj').value=S.hadj;$('rec').value=S.rec}
+[['sLang','lang'],['sTheme','theme'],['sSize','size'],['sMethod','method'],['sAsr','asr'],['sRec','rec'],['sHadj','hadj']].forEach(function(p){
+  $(p[0]).addEventListener('change',function(e){S[p[1]]=e.target.value;save();applySettings();if(p[1]==='lang')applyLang();else{renderTimes();renderHome()}})});
 
 /* ===== ГЕОЛОКАЦИЯ ===== */
 var CITIES=[['21.4225,39.8262','Мекка','Mecca'],['24.4672,39.6111','Медина','Medina'],['55.7558,37.6173','Москва','Moscow'],['55.7887,49.1221','Казань','Kazan'],['43.2220,76.8512','Алматы','Almaty'],['41.2995,69.2401','Ташкент','Tashkent'],['41.0082,28.9784','Стамбул','Istanbul'],['51.5074,-0.1278','Лондон','London'],['40.7128,-74.0060','Нью-Йорк','New York']];
@@ -250,7 +282,7 @@ $('sCity').addEventListener('change',function(e){S.city=e.target.value;save();st
 var loc=null,watchId=null,gnote='',gdata={};
 function renderGeo(){$('locnote').textContent=gnote&&T[gnote]?t(gnote,gdata):gnote;
   if(loc){var lbl=loc.src==='gps'?'g_gps':loc.src==='ip'?'g_ip':'g_man';$('place').textContent=t(lbl)+': '+(loc.name||(loc.lat.toFixed(3)+'°, '+loc.lng.toFixed(3)+'°'))}else $('place').textContent=t('g_search')}
-function setLoc(o,note,d){loc=o;gnote=note||'';gdata=d||{};renderGeo();renderTimes();updateQibla()}
+function setLoc(o,note,d){loc=o;gnote=note||'';gdata=d||{};renderGeo();renderTimes();updateQibla();renderHome()}
 function ipFallback(reason){
   if(loc&&loc.src==='gps')return;
   function use(j){if(loc&&loc.src==='gps')return;setLoc({lat:+j.latitude,lng:+j.longitude,src:'ip',name:j.city},reason)}
@@ -312,7 +344,7 @@ $('qbtn').addEventListener('click',function(){
 
 /* ===== КОРАН ===== */
 var surahs=null,cur=0;
-function loadSurahs(){$('qrows').textContent=t('loading');getJSON('https://api.alquran.cloud/v1/surah').then(function(j){surahs=j.data;drawSurahs('')}).catch(function(){$('qrows').innerHTML='<span class="err">'+t('q_fail')+'</span>'})}
+function loadSurahs(){$('qrows').textContent=t('loading');return getJSON('https://api.alquran.cloud/v1/surah').then(function(j){surahs=j.data;drawSurahs('')}).catch(function(){$('qrows').innerHTML='<span class="err">'+t('q_fail')+'</span>'})}
 function nk(s){return String(s).toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'')}
 function isAr(s){return /[\u0600-\u06FF]/.test(s)}
 function normAr(s){return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
@@ -355,7 +387,7 @@ $('mic').addEventListener('click',function(){
 $('qrows').addEventListener('click',function(e){var r=e.target.closest('.item');if(r)openSurah(+r.dataset.n,false,r.dataset.a?+r.dataset.a:0)});
 function audioUrl(n){return'https://cdn.islamic.network/quran/audio-surah/128/'+$('rec').value+'/'+n+'.mp3'}
 function openSurah(n,keep,go,auto){cur=n;$('qlist').style.display='none';$('qread').style.display='block';$('qtitle').textContent=surahName(n);
-  if(!keep){P.a.pause();P.mode=null;P.idx=-1;P.list=[];hlClear();$('dlst').textContent='';scrollTo(0,0)}
+  if(!keep){S.last=n;save();P.a.pause();P.mode=null;P.idx=-1;P.list=[];hlClear();$('dlst').textContent='';scrollTo(0,0)}
   $('ayahs').textContent=t('loading');var ed=S.lang==='ru'?'ru.kuliev':'en.sahih';
   getJSON('https://api.alquran.cloud/v1/surah/'+n+'/editions/quran-uthmani,'+ed+',en.transliteration').then(function(j){
     if(cur!==n)return;var ar=j.data[0].ayahs,tr=j.data[1].ayahs,tl=j.data[2].ayahs,bs=n!==1&&n!==9;
@@ -458,6 +490,58 @@ function showCheck(i,res,dur){
   if(dur>0){var aa=new Audio();aa.preload='metadata';aa.onloadedmetadata=function(){if(!aa.duration||!isFinite(aa.duration))return;var q=dur/aa.duration,el=$('tp'+i);if(!el)return;
       if(q>1.7){el.style.display='';el.textContent=t('rc_t_slow',{r:q.toFixed(1)})}else if(q<.6){el.style.display='';el.textContent=t('rc_t_fast',{r:(1/q).toFixed(1)})}};
     aa.src=ayUrl(P.list[i].num)}}
+
+/* ===== ГЛАВНАЯ: ВИДЖЕТЫ ===== */
+var HMN={ru:['Мухаррам','Сафар','Раби аль-авваль','Раби ас-сани','Джумада аль-уля','Джумада ас-сания','Раджаб','Шаабан','Рамадан','Шавваль','Зуль-каада','Зуль-хиджжа'],
+ en:['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Sha’ban','Ramadan','Shawwal','Dhu al-Qa’dah','Dhu al-Hijjah']};
+var HF=null;
+['islamic-umalqura','islamic-civil','islamic'].some(function(c){try{var f=new Intl.DateTimeFormat('en-u-ca-'+c+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});if(f.resolvedOptions().calendar!=='gregory'){HF=f;return true}}catch(e){}return false});
+function hij(g){var p={};HF.formatToParts(g).forEach(function(x){p[x.type]=x.value});return{y:+p.year,m:+p.month,d:+p.day}}
+var HC={key:'',days:[]},TI=45;
+function hdays(){var n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),adj=+S.hadj,key=y+'-'+m+'-'+d+'-'+adj;
+  if(HC.key===key)return HC.days;var a=[];
+  for(var i=-TI;i<=400;i++){var g=new Date(y,m,d+i,12),h=hij(new Date(g.getTime()+adj*864e5));a.push({g:g,y:h.y,m:h.m,d:h.d})}
+  HC={key:key,days:a};return a}
+var EVD=[{id:'fitr',m:10,d:1,len:3},{id:'arafat',m:12,d:9,len:1},{id:'adha',m:12,d:10,len:4},{id:'new',m:1,d:1,len:1},{id:'ashura',m:1,d:10,len:1}];
+function findEv(def,A){for(var i=0;i<A.length;i++){var x=A[i];
+  if((!def.m||x.m===def.m)&&x.d===def.d){var len=def.len;if(def.month){len=0;while(i+len<A.length&&A[i+len].m===x.m)len++}
+    if(i+len-1>=TI)return{s:i,e:i+len-1,len:len}}}return null}
+function dstr(g,full){return g.toLocaleDateString(S.lang==='ru'?'ru-RU':'en-GB',full?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'short'})}
+function nextPrayer(){if(!loc)return null;var now=new Date(),R=calc(now,loc.lat,loc.lng,-now.getTimezoneOffset()/60),c=now.getHours()+now.getMinutes()/60,nx=-1;
+  for(var i=0;i<6;i++){if(i!==1&&R[i]>c){nx=i;break}}
+  var tm=nx<0?R[0]+24:R[nx];return{k:nx<0?0:nx,tm:tm,left:Math.max(0,Math.round((tm-c)*60))}}
+var WDEF={hij:'',nxt:'',ram:'wide',evt:'wide',wht:'',jmh:'',cnt:'wide'};
+function wsize(id){return S.wsz&&Object.prototype.hasOwnProperty.call(S.wsz,id)?S.wsz[id]:WDEF[id]}
+function wdg(id,cls,title,body,go){return'<div class="w '+wsize(id)+' '+cls+(go?' lnk':'')+'" data-id="'+id+'"'+(go?' data-go="'+go+'"':'')+'><button class="rz" data-id="'+id+'" type="button" aria-label="'+t('resize')+'">⤢</button><div class="wt">'+title+'</div>'+body+'</div>'}
+function countW(id,cls,title,ev,sub){/* ev: ongoing or upcoming */
+  var ong=ev.s<=TI&&TI<=ev.e,body;
+  if(ong){var left=ev.e-TI+1,k=TI-ev.s+1;
+    body='<div><div class="wb">'+left+' <small>'+t('d_end')+'</small></div><div class="ws">'+(sub||t('day_of',{k:k,n:ev.len}))+'</div></div><div class="pb"><i style="width:'+Math.round(k/ev.len*100)+'%"></i></div>'}
+  else{var u=ev.s-TI;body='<div><div class="wb">'+u+' <small>'+t('d_to')+'</small></div><div class="ws">'+dstr(HC.days[ev.s].g,1)+'</div></div>'}
+  return wdg(id,cls,title,body)}
+function renderHome(){var box=$('wg');if(!box)return;
+  if(!HF){box.innerHTML='<div class="card">'+t('q_fail')+'</div>';return}
+  var A=hdays(),hd=A[TI],out='',np=nextPrayer(),i;
+  out+=wdg('hij','',t('w_hijri'),'<div><div class="wb">'+hd.d+'</div><div class="ws"><b>'+HMN[S.lang][hd.m-1]+'</b> '+hd.y+'<br>'+dstr(A[TI].g,1)+'</div></div>');
+  out+=wdg('nxt','',t('w_next'),np?'<div><div class="wb">'+hm(np.tm)+'</div><div class="ws"><b>'+t('p'+np.k)+'</b> · '+t('in')+' '+Math.floor(np.left/60)+' '+t('hh')+' '+np.left%60+' '+t('mm')+'</div></div>':'<div><div class="wb">--:--</div><div class="ws">'+t('g_search')+'</div></div>','#prayer');
+  var ram=findEv({m:9,d:1,month:true},A);
+  if(ram){var og=ram.s<=TI&&TI<=ram.e;out+=countW('ram','acc',t(og?'w_ram_in':'w_ram_to'),ram)}
+  var evs=[];EVD.forEach(function(d){var e=findEv(d,A);if(e)evs.push({id:d.id,e:e})});evs.sort(function(a,b){return a.e.s-b.e.s});
+  out+=wdg('evt','',t('w_events'),'<div class="evl">'+evs.map(function(x){var e=x.e,og=e.s<=TI&&TI<=e.e,range=dstr(A[e.s].g)+(e.len>1?' – '+dstr(A[e.e].g):'');
+    return'<div class="row"><span><b>'+t('ev_'+x.id)+'</b><div class="mute">'+range+'</div></span><span class="bdg'+(og?' on':'')+'">'+(og?t('ongoing')+' · '+t('d_left',{n:e.e-TI+1}):t('in_d',{n:e.s-TI}))+'</span></div>'}).join('')+'</div>');
+  var wh=findEv({d:13,len:3},A);if(wh)out+=countW('wht','',t('w_white'),wh,wh.s<=TI&&TI<=wh.e?t('w_white_s'):'');
+  var n=(5-new Date().getDay()+7)%7;
+  out+=wdg('jmh','',t('w_jumah'),'<div><div class="wb">'+(n===0?t('today'):n+' <small>'+t('d_to')+'</small>')+'</div><div class="ws">'+t('w_jumah_s')+'</div></div>');
+  var ln=S.last||1;
+  out+=wdg('cnt','',t('w_cont'),'<div><div class="wb" style="font-size:28px">'+ln+'. '+(S.lang==='ru'?SR[ln-1]:(surahs?surahs[ln-1].englishName:'Surah '+ln))+'</div><div class="ws">'+t('w_cont_s')+'</div></div>','cont');
+  box.innerHTML=out}
+$('wg').addEventListener('click',function(e){
+  var rz=e.target.closest('.rz');
+  if(rz){var id=rz.dataset.id;S.wsz=S.wsz||{};S.wsz[id]=wsize(id)==='wide'?'':'wide';save();renderHome();return}
+  var w=e.target.closest('.lnk');if(!w)return;var go=w.dataset.go;
+  if(go==='cont'){location.hash='#quran';(surahs?Promise.resolve():loadSurahs()).then(function(){openSurah(S.last||1)})}
+  else location.hash=go});
+setInterval(renderHome,60000);
 
 applySettings();applyLang();route();startGeo();
 </script>
