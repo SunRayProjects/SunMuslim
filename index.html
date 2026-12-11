@@ -502,7 +502,7 @@ function hdays(){var n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate()
   if(HC.key===key)return HC.days;var a=[];
   for(var i=-TI;i<=400;i++){var g=new Date(y,m,d+i,12),h=hij(new Date(g.getTime()+adj*864e5));a.push({g:g,y:h.y,m:h.m,d:h.d})}
   HC={key:key,days:a};return a}
-var EVD=[{id:'fitr',m:10,d:1,len:3},{id:'arafat',m:12,d:9,len:1},{id:'adha',m:12,d:10,len:4},{id:'new',m:1,d:1,len:1},{id:'ashura',m:1,d:10,len:1}];
+var EVD=[{id:'fitr',m:10,d:1,len:3},{id:'arafat',m:12,d:9,len:1},{id:'adha',m:12,d:10,len:4},{id:'ashura',m:1,d:10,len:1}];
 function findEv(def,A){for(var i=0;i<A.length;i++){var x=A[i];
   if((!def.m||x.m===def.m)&&x.d===def.d){var len=def.len;if(def.month){len=0;while(i+len<A.length&&A[i+len].m===x.m)len++}
     if(i+len-1>=TI)return{s:i,e:i+len-1,len:len}}}return null}
