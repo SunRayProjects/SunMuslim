@@ -36,6 +36,29 @@ body.sc .bn,body.sc .nv span{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
 .mute{color:var(--mute);font-size:14px}
 .hero{background:var(--acc);color:var(--onAcc);padding:26px;margin-bottom:16px;border-radius:16px}
+.network-status{align-items:center;gap:12px;margin:0 0 20px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.network-status[hidden]{display:none}
+.network-status.offline{display:flex}
+.network-status svg{width:24px;height:24px;flex:none;color:var(--mute)}
+.network-status strong{display:block;font-size:14px}
+.network-status span{display:block;color:var(--mute);font-size:12px}
+.offline-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 18px;gap:8px}
+.offline-empty svg{width:48px;height:48px;margin-bottom:8px;color:var(--mute)}
+.offline-empty b{font-size:17px}
+.offline-empty span{max-width:380px;color:var(--mute);font-size:14px}
+.surah-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.surah-row:last-child{border:0}
+.surah-open{min-width:0;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
+.surah-open:hover{filter:none;color:var(--mute)}
+.surah-open .mute{font-weight:400}
+.surah-row .ar{font-size:26px;line-height:1.4}
+.surah-download{width:40px;height:40px;display:grid;place-items:center;padding:0;font-size:19px}
+.surah-download.saved{background:var(--acc);color:var(--onAcc);border-color:var(--acc);font-size:15px}
+.surah-status{grid-column:1/-1;padding-left:36px;color:var(--mute);font-size:12px}
+.surah-status:empty{display:none}
+.offline-read-note{padding:10px 12px;border-radius:8px;background:var(--soft);color:var(--mute);font-size:13px;margin:8px 0}
+.offline-audio .ck{display:none}
+.no-offline-audio .ab{display:none}
 .big{font:600 62px/1 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:10px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}.row.on{font-weight:700;background:var(--acc);color:var(--onAcc);margin:2px -10px;padding:12px 10px;border:0;border-radius:8px}
@@ -141,6 +164,9 @@ audio{width:100%;margin:8px 0}
  .stats .sv{font-size:38px}.cd b{font-size:16px}.cal{gap:4px}
  .wg{grid-template-columns:repeat(2,1fr)}.w{grid-column:span 1;min-height:150px;padding:16px}.w.wide{grid-column:span 2}.w .wb{font-size:38px}
  .set{flex-direction:column;align-items:stretch;gap:8px}.set select{width:100%}
+ .network-status{align-items:flex-start}
+ .surah-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .surah-row .ar{display:none}
 }
 </style>
 </head>
@@ -160,6 +186,10 @@ audio{width:100%;margin:8px 0}
 </aside>
 
 <main><div class="wrap">
+<div class="network-status" id="networkStatus" role="status" aria-live="polite" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18a4 4 0 0 1 .8-7.9A6.5 6.5 0 0 1 18 9a4.5 4.5 0 0 1 1 8.9"/><path d="M8 21h8M12 17v4"/></svg>
+  <div><strong data-t="offline_title"></strong><span data-t="offline_sub"></span></div>
+</div>
 <section class="view act" id="home">
   <h1>SunMuslim</h1><h2 data-t="n_home"></h2>
   <div class="wg" id="wg"></div>
@@ -182,7 +212,7 @@ audio{width:100%;margin:8px 0}
   <div id="qread" style="display:none">
     <div class="bar"><button id="qback" data-t="back_s"></button><select id="rec"></select></div>
     <div class="card"><div class="bar"><button class="p" id="pa" type="button"></button><span class="mute" id="pst"></span></div>
-      <div class="bar"><button class="p" id="dl" data-t="dl"></button><span class="mute" id="dlst"></span></div>
+      <div class="bar"><button class="p" id="dl" data-t="dl"></button><span class="mute" id="dlst" role="status"></span></div>
       <div class="bar"><label class="chk"><input type="checkbox" id="tTr" checked><span data-t="tr"></span></label>
       <label class="chk"><input type="checkbox" id="tTl" checked><span data-t="tl"></span></label></div></div>
     <div class="card" id="ayahs"></div>
@@ -239,11 +269,44 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('sm')||'{}'))}catch(e){}
 function save(){try{localStorage.setItem('sm',JSON.stringify(S))}catch(e){}}
 function fix(a,b){return a-b*Math.floor(a/b)}
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function escAttr(s){return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+var offlineDbPromise=null;
+function openOfflineDb(){
+  if(!window.indexedDB)return Promise.reject(new Error('IndexedDB unavailable'));
+  if(!offlineDbPromise)offlineDbPromise=new Promise(function(resolve,reject){
+    var req=indexedDB.open('sunmuslim-offline',1);
+    req.onupgradeneeded=function(){var db=req.result;
+      if(!db.objectStoreNames.contains('surahs'))db.createObjectStore('surahs',{keyPath:'id'});
+      if(!db.objectStoreNames.contains('audio'))db.createObjectStore('audio',{keyPath:'id'})};
+    req.onsuccess=function(){resolve(req.result)};
+    req.onerror=function(){reject(req.error||new Error('Could not open offline storage'))};
+    req.onblocked=function(){reject(new Error('Offline storage is blocked'))}
+  });
+  return offlineDbPromise
+}
+function offlineRequest(store,action,value){
+  return openOfflineDb().then(function(db){return new Promise(function(resolve,reject){
+    var tx,req;
+    try{tx=db.transaction(store,action==='get'||action==='getAll'?'readonly':'readwrite');
+      req=action==='get'?tx.objectStore(store).get(value):action==='getAll'?tx.objectStore(store).getAll():action==='delete'?tx.objectStore(store).delete(value):tx.objectStore(store).put(value)
+    }catch(e){reject(e);return}
+    req.onsuccess=function(){resolve(req.result)};
+    req.onerror=function(){reject(req.error||new Error('Offline storage request failed'))};
+    tx.onabort=function(){reject(tx.error||new Error('Offline storage transaction failed'))}
+  })}).catch(function(e){e.offlineStore=true;throw e})
+}
+function offlineEmpty(){return'<div class="offline-empty" role="status"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 33a8 8 0 0 1 1.5-15.8A13 13 0 0 1 37 17a8 8 0 0 1 0 16H11Z"/><path d="M18 40h12M24 33v7"/></svg><b>'+t('no_suras_title')+'</b><span>'+t('no_suras_sub')+'</span></div>'}
 
 /* ===== ПЕРЕВОД ИНТЕРФЕЙСА ===== */
 var T={
 n_home:['Главная','Home'],n_mosq:['Мечети','Mosques'],m_title:['Мечети рядом','Nearby mosques'],m_me:['Моё место','My location'],
+offline_title:['Нет интернета','No internet connection'],offline_sub:['Скачанные суры, календарь и расчёты доступны офлайн.','Downloaded surahs, the calendar, and calculations work offline.'],
+no_suras_title:['Нет загруженных сур','No surahs downloaded'],no_suras_sub:['Подключитесь к интернету, чтобы выбрать суру и скачать её для чтения и прослушивания офлайн.','Connect to the internet to choose a surah and download it for offline reading and listening.'],
+search_offline:['Поиск по тексту аятов доступен только онлайн.','Searching verse text is only available online.'],
+offline_surah_note:['Сура сохранена на этом устройстве. Для офлайн-прослушивания нажмите «Слушать суру».','This surah is saved on this device. Tap “Play surah” to listen offline.'],
+offline_city:['Нет сети. Выберите город, чтобы рассчитать время намаза и направление киблы.','No connection. Choose a city to calculate prayer times and the Qibla direction.'],
+offline_map:['Нет интернета. Карта и поиск мечетей доступны только онлайн.','No internet connection. The map and mosque search are available online only.'],
 m_zoom:['Приблизьте карту, чтобы увидеть мечети','Zoom in to see mosques'],m_found:['Мечетей на карте: {n}','Mosques on the map: {n}'],m_fail:['Не удалось загрузить мечети. Сдвиньте карту, чтобы повторить.','Could not load mosques. Move the map to retry.'],
 m_nolib:['Карта не загрузилась. Проверьте интернет.','The map did not load. Check your connection.'],m_unnamed:['Мечеть','Mosque'],m_holy:['Священная мечеть','Holy mosque'],
 m_route:['Маршрут в Google Картах','Directions in Google Maps'],m_dist_you:['{d} от вас','{d} from you'],m_near:['Ближайшие мечети','Closest mosques'],u_m:['м','m'],u_km:['км','km'],
@@ -270,7 +333,9 @@ rc_t_do:['Нажмите «Озвучить», послушайте чтеца �
 rc_t_slow:['Вы читали заметно медленнее чтеца (примерно в {r} раза). Возможно, вы затягиваете слова.','You recited noticeably slower than the reciter (about {r}×). You may be drawing words out.'],
 rc_t_fast:['Вы читали заметно быстрее чтеца (примерно в {r} раза). Не торопитесь.','You recited noticeably faster than the reciter (about {r}×). Slow down.'],
 rc_note:['Тест: проверяются слова, которые распознал браузер, а не сам звук. Правила таджвида (мадд, гунна и др.) так проверить нельзя, сравнивайте на слух с чтецом.','Beta: this checks the words the browser recognised, not the sound itself. Tajweed rules (madd, ghunna, etc.) cannot be checked this way; compare by ear with the reciter.'],
-searching:['Ищем аят…','Searching for the verse…'],ayah_none:['Аят не найден. Попробуйте сказать или написать более длинный отрывок.','Verse not found. Try a longer passage.'],ayah_res:['Найденные аяты','Matching verses'],mic_listen:['Слушаю… читайте аят по-арабски','Listening… recite the verse in Arabic'],mic_unsup:['Этот браузер не поддерживает голосовой поиск. Откройте сайт в Chrome.','This browser does not support voice search. Open the site in Chrome.'],mic_deny:['Доступ к микрофону запрещён. Разрешите его для сайта.','Microphone access is blocked. Allow it for this site.'],mic_none:['Речь не распознана. Попробуйте ещё раз.','No speech detected. Try again.'],mic_err:['Не удалось распознать речь. Проверьте интернет и попробуйте ещё раз.','Speech recognition failed. Check your connection and try again.'],back_s:['← Все суры','← All surahs'],dl:['Скачать озвучку','Download audio'],
+searching:['Ищем аят…','Searching for the verse…'],ayah_none:['Аят не найден. Попробуйте сказать или написать более длинный отрывок.','Verse not found. Try a longer passage.'],ayah_res:['Найденные аяты','Matching verses'],mic_listen:['Слушаю… читайте аят по-арабски','Listening… recite the verse in Arabic'],mic_unsup:['Этот браузер не поддерживает голосовой поиск. Откройте сайт в Chrome.','This browser does not support voice search. Open the site in Chrome.'],mic_deny:['Доступ к микрофону запрещён. Разрешите его для сайта.','Microphone access is blocked. Allow it for this site.'],mic_none:['Речь не распознана. Попробуйте ещё раз.','No speech detected. Try again.'],mic_err:['Не удалось распознать речь. Проверьте интернет и попробуйте ещё раз.','Speech recognition failed. Check your connection and try again.'],back_s:['← Все суры','← All surahs'],dl:['Скачать суру','Download surah'],
+download:['Скачать','Download'],downloaded:['Скачано','Downloaded'],text_saved:['Текст сохранён','Text saved'],download_for:['Скачать суру {name}','Download surah {name}'],remove_download:['Удалить скачанную суру','Remove downloaded surah'],remove_confirm:['Удалить скачанные текст и аудио этой суры с устройства?','Remove this surah’s downloaded text and audio from this device?'],downloading_text:['Скачиваем текст…','Downloading text…'],downloading_audio:['Скачиваем аудио…','Downloading audio…'],download_text_only:['Текст сохранён, но аудио скачать не удалось.','Text saved, but the audio could not be downloaded.'],storage_error:['Не удалось сохранить данные. Проверьте свободное место в браузере.','Could not save the data. Check available browser storage.'],offline_quran_error:['Не удалось открыть сохранённую суру.','Could not open the saved surah.'],cache_catalog_error:['Не удалось сохранить список сур для офлайн-доступа.','Could not save the surah list for offline use.'],
+offline_listen:['Офлайн: воспроизводится вся сура','Offline: playing the full surah'],offline_read_text:['Сура сохранена на устройстве. Аудиозапись для неё не загружена.','This surah is saved on this device. Its audio has not been downloaded.'],
 tr:['Перевод','Translation'],tl:['Транскрипция','Transliteration'],prev:['← Предыдущая','← Previous'],next_s:['Следующая →','Next →'],
 collections:['Сборники','Collections'],h_lang:['Язык перевода','Translation language'],q_title:['Компас Каабы','Kaaba compass'],north:['С','N'],comp_on:['Включить компас','Enable compass'],
 s_lang:['Язык','Language'],s_theme:['Тема','Theme'],th_auto:['Как в системе','System'],th_light:['Светлая','Light'],th_dark:['Тёмная','Dark'],
@@ -287,6 +352,7 @@ g_gps_n:['Координаты обновляются автоматически
 g_den:['Доступ к геолокации запрещён. Разрешите его для этого сайта (значок замка рядом с адресом), затем нажмите «Обновить геолокацию». Пока показано примерное место по IP.','Location access is blocked. Allow it for this site (lock icon next to the address), then press “Refresh location”. An approximate place by IP is shown meanwhile.'],
 g_una:['Устройство не смогло определить местоположение (на компьютере включите службы геолокации в системе). Показано примерное место по IP.','The device could not determine your location (on a computer, enable system location services). An approximate place by IP is shown.'],
 g_tmo:['Определение заняло слишком много времени. Показано примерное место по IP, точное придёт, когда устройство его найдёт.','Location lookup took too long. An approximate place by IP is shown; the precise one will replace it when found.'],
+g_offline:['Нет сети. Разрешите геолокацию или выберите город для расчёта.','No connection. Allow location access or choose a city to calculate.'],
 g_file:['Геолокация не работает, если открыть файл напрямую. Откройте сайт по https:// или через localhost. Показано примерное место по IP.','Geolocation does not work when the file is opened directly. Open the site via https:// or localhost. An approximate place by IP is shown.'],
 g_none:['Не удалось определить место. Выберите город ниже.','Could not detect your location. Choose a city below.'],
 comp_wait:['Ждём геолокацию…','Waiting for location…'],deg:['° от севера','° from north'],
@@ -326,6 +392,7 @@ $('sideBtn').onclick=function(){S.side=S.side==='open'?'closed':'open';save();do
 
 /* ===== НАСТРОЙКИ ===== */
 var RECS=[['ar.alafasy','Mishary Alafasy / Мишари аль-Афаси'],['ar.abdurrahmaansudais','As-Sudais / ас-Судайс'],['ar.husary','Al-Husary / аль-Хусари'],['ar.minshawi','Al-Minshawi / аль-Миншави'],['ar.abdulbasitmurattal','Abdul Basit / Абдуль-Басит'],['ar.hudhaify','Al-Hudhaify / аль-Худейфи']];
+var EVERYAYAH={'ar.alafasy':'Alafasy_128kbps','ar.abdurrahmaansudais':'Abdurrahmaan_As-Sudais_192kbps','ar.husary':'Husary_128kbps','ar.minshawi':'Minshawy_Murattal_128kbps','ar.abdulbasitmurattal':'Abdul_Basit_Murattal_192kbps','ar.hudhaify':'Hudhaify_128kbps'};
 var ropts=RECS.map(function(r){return'<option value="'+r[0]+'">'+r[1]+'</option>'}).join('');$('rec').innerHTML=ropts;$('sRec').innerHTML=ropts;
 function applySettings(){var r=document.documentElement;
   if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);
@@ -340,10 +407,13 @@ function renderCities(){$('sCity').innerHTML='<option value="auto">'+t('auto')+'
 $('sCity').addEventListener('change',function(e){S.city=e.target.value;save();startGeo()});
 var loc=null,watchId=null,gnote='',gdata={};
 function renderGeo(){$('locnote').textContent=gnote&&T[gnote]?t(gnote,gdata):gnote;
-  if(loc){var lbl=loc.src==='gps'?'g_gps':loc.src==='ip'?'g_ip':'g_man';$('place').textContent=t(lbl)+': '+(loc.name||(loc.lat.toFixed(3)+'°, '+loc.lng.toFixed(3)+'°'))}else $('place').textContent=t('g_search')}
-function setLoc(o,note,d){loc=o;gnote=note||'';gdata=d||{};renderGeo();renderTimes();updateQibla();renderHome();if(typeof updateMe==='function')updateMe()}
+  if(loc){var lbl=loc.src==='gps'?'g_gps':loc.src==='ip'?'g_ip':'g_man';$('place').textContent=t(lbl)+': '+(loc.name||(loc.lat.toFixed(3)+'°, '+loc.lng.toFixed(3)+'°'))}else $('place').textContent=gnote&&T[gnote]?t(gnote):t('g_search')}
+function setLoc(o,note,d){loc=o;gnote=note||'';gdata=d||{};
+  if(o&&isFinite(o.lat)&&isFinite(o.lng)){var old=S.lastLoc;if(!old||Math.abs(old.lat-o.lat)>.005||Math.abs(old.lng-o.lng)>.005||old.src!==o.src){S.lastLoc={lat:o.lat,lng:o.lng,src:o.src,name:o.name||''};save()}}
+  renderGeo();renderTimes();updateQibla();renderHome();if(typeof updateMe==='function')updateMe()}
 function ipFallback(reason){
   if(loc&&loc.src==='gps')return;
+  if(!navigator.onLine){if(!loc){gnote='g_offline';renderGeo()}return}
   function use(j){if(loc&&loc.src==='gps')return;setLoc({lat:+j.latitude,lng:+j.longitude,src:'ip',name:j.city},reason)}
   getJSON('https://ipwho.is/').then(function(j){if(!j||j.success===false)throw 0;use(j)})
   .catch(function(){return getJSON('https://ipapi.co/json/').then(use)})
@@ -352,12 +422,12 @@ function startGeo(){
   if(watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watchId);watchId=null}
   if(S.city!=='auto'){var nm=CITIES.filter(function(x){return x[0]===S.city})[0],c=S.city.split(',');
     setLoc({lat:+c[0],lng:+c[1],src:'man',name:nm?(S.lang==='ru'?nm[1]:nm[2]):''},'');return}
-  setLoc(null,'');
+  if(S.lastLoc){setLoc(S.lastLoc,navigator.onLine?'':'g_offline')}else setLoc(null,navigator.onLine?'':'g_offline');
   if(location.protocol==='file:'){gnote='g_file';renderGeo();ipFallback('g_file');return}
-  if(!navigator.geolocation){gnote='g_una';renderGeo();ipFallback('g_una');return}
+  if(!navigator.geolocation){gnote=navigator.onLine?'g_una':'g_offline';renderGeo();ipFallback('g_una');return}
   var ok=function(p){setLoc({lat:p.coords.latitude,lng:p.coords.longitude,src:'gps'},'g_gps_n',{a:Math.round(p.coords.accuracy)})};
   var bad=function(e){var key=e.code===1?'g_den':e.code===3?'g_tmo':'g_una';
-    if(!loc||loc.src!=='gps'){gnote=key;renderGeo();ipFallback(key)}};
+    if(!loc||loc.src!=='gps'){gnote=navigator.onLine?key:'g_offline';renderGeo();ipFallback(key)}};
   navigator.geolocation.getCurrentPosition(ok,bad,{enableHighAccuracy:false,timeout:45000,maximumAge:600000});
   watchId=navigator.geolocation.watchPosition(ok,function(e){if(e.code===1)bad(e)},{enableHighAccuracy:false,maximumAge:20000,timeout:120000})}
 $('relocate').addEventListener('click',function(){S.city='auto';save();$('sCity').value='auto';startGeo()});
@@ -402,25 +472,45 @@ $('qbtn').addEventListener('click',function(){
   else if(window.DeviceOrientationEvent)go();else note('comp_no')});
 
 /* ===== КОРАН ===== */
-var surahs=null,cur=0;
-function loadSurahs(){$('qrows').textContent=t('loading');return getJSON('https://api.alquran.cloud/v1/surah').then(function(j){surahs=j.data;drawSurahs('')}).catch(function(){$('qrows').innerHTML='<span class="err">'+t('q_fail')+'</span>'})}
+var surahs=null,cur=0,downloadedSurahs={};
+function loadSurahs(){
+  $('qrows').textContent=t('loading');
+  return offlineRequest('surahs','getAll').catch(function(){return null}).then(function(records){
+    if(records){downloadedSurahs={};records.forEach(function(r){if(typeof r.id==='number')downloadedSurahs[r.id]=r});var catalog=records.filter(function(r){return r.id==='catalog'})[0];if(catalog)surahs=catalog.data;else if(!surahs)surahs=records.filter(function(r){return typeof r.id==='number'&&r.data&&r.data[0]}).map(function(r){return r.data[0]})}
+    if(!navigator.onLine){if(!records)qmsg('storage_error');drawSurahs('');return}
+    return getJSON('https://api.alquran.cloud/v1/surah').then(function(j){
+      surahs=j.data;drawSurahs($('qsearch').value);
+      return offlineRequest('surahs','put',{id:'catalog',data:surahs}).catch(function(){qmsg('cache_catalog_error')})
+    }).catch(function(){
+      if(surahs){drawSurahs($('qsearch').value);qmsg('q_fail')}
+      else if(navigator.onLine)$('qrows').innerHTML='<div class="offline-empty" role="status"><b>'+t('q_fail')+'</b></div>'
+      else drawSurahs('')
+    })
+  })
+}
 function nk(s){return String(s).toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'')}
 function isAr(s){return /[\u0600-\u06FF]/.test(s)}
 function normAr(s){return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
 function stripAr(s){return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/\s+/g,' ').trim()}
-function surahRow(s){return'<div class="row item" data-n="'+s.number+'"><span><span class="num">'+s.number+'</span> <b>'+esc(S.lang==='ru'?SR[s.number-1]:s.englishName)+'</b><div class="mute">'+t(s.revelationType==='Meccan'?'meccan':'medinan')+' · '+s.numberOfAyahs+' '+t('ayahs')+'</div></span><span class="ar" style="font-size:26px;line-height:1.4">'+esc(s.name.replace('سورة ',''))+'</span></div>'}
+function surahRow(s){
+  var saved=downloadedSurahs[s.number],complete=!!(saved&&saved.audioReciter&&saved.audioCount===s.numberOfAyahs),label=saved?t('remove_download'):t('download_for',{name:S.lang==='ru'?SR[s.number-1]:s.englishName});
+  return'<div class="surah-row" data-n="'+s.number+'"><button class="surah-open" type="button" data-n="'+s.number+'"><span class="num">'+s.number+'</span> <b>'+esc(S.lang==='ru'?SR[s.number-1]:s.englishName)+'</b><div class="mute">'+t(s.revelationType==='Meccan'?'meccan':'medinan')+' · '+s.numberOfAyahs+' '+t('ayahs')+'</div></button><span class="ar" dir="rtl">'+esc(s.name.replace('سورة ',''))+'</span><button class="surah-download'+(saved?' saved':'')+'" type="button" data-n="'+s.number+'" aria-label="'+escAttr(label)+'" title="'+escAttr(label)+'"'+(!navigator.onLine&&!saved?' disabled':'')+'>'+(complete?'✓':saved?'T':'↓')+'</button><span class="surah-status" role="status" aria-live="polite"></span></div>'
+}
 function drawSurahs(q){q=q.trim();var list=surahs,nq=nk(q);
+  if(!navigator.onLine)list=(list||[]).filter(function(s){return downloadedSurahs[s.number]});
+  if(!list||(!q&&!list.length&&!navigator.onLine)){$('qrows').innerHTML=offlineEmpty();return}
   if(q){
-    if(isAr(q)){var aq=normAr(q).replace(/ /g,'');list=surahs.filter(function(s){return normAr(s.name).replace(/ /g,'').indexOf(aq)>-1})}
-    else if(/^\d+$/.test(q))list=surahs.filter(function(s){return String(s.number)===q});
+    if(isAr(q)){var aq=normAr(q).replace(/ /g,'');list=list.filter(function(s){return normAr(s.name).replace(/ /g,'').indexOf(aq)>-1})}
+    else if(/^\d+$/.test(q))list=list.filter(function(s){return String(s.number)===q});
     else{var own=function(s){return S.lang==='ru'?SR[s.number-1]:s.englishName},oth=function(s){return S.lang==='ru'?s.englishName:SR[s.number-1]};
-      list=surahs.filter(function(s){return nk(own(s)).indexOf(nq)>-1});
-      if(!list.length)list=surahs.filter(function(s){return nk(oth(s)).indexOf(nq)>-1})}}
+      list=list.filter(function(s){return nk(own(s)).indexOf(nq)>-1});
+      if(!list.length)list=(navigator.onLine?surahs:surahs.filter(function(s){return downloadedSurahs[s.number]})).filter(function(s){return nk(oth(s)).indexOf(nq)>-1})}}
   $('qrows').innerHTML=list.map(surahRow).join('')||t('none')}
 var recog=null,srTimer=null;
 function qmsg(k){$('qmsg').textContent=k?t(k):''}
 function fetchAyah(kw,ed){return getJSON('https://api.alquran.cloud/v1/search/'+encodeURIComponent(kw)+'/all/'+ed).then(function(j){return(j.data&&j.data.matches)||[]}).catch(function(){return[]})}
 function searchAyah(text,fromMic){
+  if(!navigator.onLine){qmsg('search_offline');return}
   var wn=normAr(text).split(' ').filter(Boolean),wo=stripAr(text).split(' ').filter(Boolean);if(!wn.length)return;
   var idx=[[0,wn.length]];if(wn.length>4){idx.push([0,4],[wn.length-4,wn.length])}if(wn.length>2)idx.push([0,2]);
   var tries=[];idx.forEach(function(r){tries.push([wn.slice(r[0],r[1]).join(' '),'quran-simple-clean']);tries.push([wo.slice(r[0],r[1]).join(' '),'quran-simple'])});
@@ -435,6 +525,7 @@ $('qsearch').addEventListener('input',function(e){var v=e.target.value;clearTime
   if(isAr(v)&&v.trim().split(/\s+/).length>=2)srTimer=setTimeout(function(){searchAyah(v,false)},600);else drawSurahs(v)});
 var SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('mic').addEventListener('click',function(){
+  if(!navigator.onLine){qmsg('search_offline');return}
   if(!SRc){qmsg('mic_unsup');return}
   if(recog){recog.stop();return}
   var r=recog=new SRc();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=1;
@@ -443,35 +534,122 @@ $('mic').addEventListener('click',function(){
   r.onerror=function(e){qmsg(e.error==='not-allowed'||e.error==='service-not-allowed'?'mic_deny':e.error==='no-speech'?'mic_none':'mic_err')};
   r.onend=function(){recog=null;$('mic').classList.remove('on')};
   try{r.start()}catch(x){recog=null;$('mic').classList.remove('on')}});
-$('qrows').addEventListener('click',function(e){var r=e.target.closest('.item');if(r)openSurah(+r.dataset.n,false,r.dataset.a?+r.dataset.a:0)});
-function audioUrl(n){return'https://cdn.islamic.network/quran/audio-surah/128/'+$('rec').value+'/'+n+'.mp3'}
-function openSurah(n,keep,go,auto){cur=n;$('qlist').style.display='none';$('qread').style.display='block';$('qtitle').textContent=surahName(n);
-  if(!keep){S.last=n;save();P.a.pause();P.mode=null;P.idx=-1;P.list=[];hlClear();$('dlst').textContent='';scrollTo(0,0)}
-  $('ayahs').textContent=t('loading');var ed=S.lang==='ru'?'ru.kuliev':'en.sahih';
-  getJSON('https://api.alquran.cloud/v1/surah/'+n+'/editions/quran-uthmani,'+ed+',en.transliteration').then(function(j){
-    if(cur!==n)return;var ar=j.data[0].ayahs,tr=j.data[1].ayahs,tl=j.data[2].ayahs,bs=n!==1&&n!==9;
-    P.list=ar.map(function(a,i){var x=a.text;if(i===0&&bs)x=x.split(' ').slice(4).join(' ');return{n:a.numberInSurah,num:a.number,text:x}});
-    $('ayahs').innerHTML=(S.lang==='ru'?'<div class="mute" style="margin-bottom:8px">'+t('translit_note')+'</div>':'')+ar.map(function(a,i){var x=a.text;if(i===0&&bs)x=x.split(' ').slice(4).join(' ');
-      var tt=tl[i].text;if(S.lang==='ru')tt=toRu(tt);
-      return'<div class="ayah" id="ay'+a.numberInSurah+'">'+(i===0&&bs?'<div class="ar" style="text-align:center">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'')+'<span class="num">'+a.numberInSurah+'</span><div class="ar">'+esc(x)+'</div><div class="tr tl">'+esc(tt)+'</div><div class="trn">'+esc(tr[i].text)+'</div><div class="acts"><button class="ab" data-i="'+i+'" type="button"><span class="ic">▶</span> <span class="lb">'+t('ab_play')+'</span></button><button class="ck" data-i="'+i+'" type="button">🎤 '+t('ck')+' <small>'+t('beta')+'</small></button></div><div class="rc" id="rc'+i+'"></div></div>'}).join('');toggles();
-    if(go)setTimeout(function(){var el=$('ay'+go);if(el){el.classList.add('hl');el.scrollIntoView({block:'center'});setTimeout(function(){el.classList.remove('hl')},4000)}},80);
-    hlSet();if(auto)playAt(0,'all')})
-  .catch(function(){$('ayahs').innerHTML='<span class="err">'+t('q_fail')+'</span>'})}
+$('qrows').addEventListener('click',function(e){
+  var d=e.target.closest('.surah-download');if(d){downloadSurah(+d.dataset.n,d,d.closest('.surah-row').querySelector('.surah-status'));return}
+  var b=e.target.closest('.surah-open');if(b){openSurah(+b.dataset.n);return}
+  var r=e.target.closest('.item');if(r)openSurah(+r.dataset.n,false,r.dataset.a?+r.dataset.a:0)
+});
+function updateReaderDownload(){var n=cur;offlineRequest('surahs','get',n).then(function(r){if(cur!==n)return;var complete=!!(r&&r.audioReciter&&r.audioCount===r.data[0].ayahs.length);$('dl').textContent=complete?t('downloaded'):r?t('text_saved'):t('dl');$('dl').disabled=!!r}).catch(function(){if(cur===n){$('dl').textContent=t('dl');$('dl').disabled=false}})}
+function renderSurah(n,data,go,auto,offline){
+  if(cur!==n)return;
+  var ar=data[0].ayahs,ru=data[1].ayahs,en=data[2].ayahs,tl=data[3].ayahs,translation=S.lang==='ru'?ru:en,bs=n!==1&&n!==9;
+  P.offline=offline;P.list=ar.map(function(a,i){var x=a.text;if(i===0&&bs)x=x.split(' ').slice(4).join(' ');return{n:a.numberInSurah,num:a.number,text:x}});
+  $('pa').disabled=offline&&!P.offlineAudio;$('rec').disabled=offline;$('rec').value=offline?P.offlineReciter:S.rec;
+  $('ayahs').classList.toggle('offline-audio',offline);$('ayahs').classList.toggle('no-offline-audio',offline&&!P.offlineAudio);
+  $('ayahs').innerHTML=(S.lang==='ru'?'<div class="mute" style="margin-bottom:8px">'+t('translit_note')+'</div>':'')+(offline?'<div class="offline-read-note">'+(P.offlineAudio?t('offline_surah_note'):t('offline_read_text'))+'</div>':'')+ar.map(function(a,i){var x=a.text;if(i===0&&bs)x=x.split(' ').slice(4).join(' ');
+    var tt=tl[i].text;if(S.lang==='ru')tt=toRu(tt);
+    return'<div class="ayah" id="ay'+a.numberInSurah+'">'+(i===0&&bs?'<div class="ar" style="text-align:center">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'')+'<span class="num">'+a.numberInSurah+'</span><div class="ar">'+esc(x)+'</div><div class="tr tl">'+esc(tt)+'</div><div class="trn">'+esc(translation[i].text)+'</div><div class="acts"><button class="ab" data-i="'+i+'" type="button"><span class="ic">▶</span> <span class="lb">'+t('ab_play')+'</span></button><button class="ck" data-i="'+i+'" type="button">🎤 '+t('ck')+' <small>'+t('beta')+'</small></button></div><div class="rc" id="rc'+i+'"></div></div>'}).join('');toggles();
+  $('qprev').disabled=offline&&(n<=1||!downloadedSurahs[n-1]);$('qnext').disabled=offline&&(n>=114||!downloadedSurahs[n+1]);updateReaderDownload();
+  if(go)setTimeout(function(){var el=$('ay'+go);if(el){el.classList.add('hl');el.scrollIntoView({block:'center'});setTimeout(function(){el.classList.remove('hl')},4000)}},80);
+  hlSet();if(auto)playAt(0,'all')
+}
+function openSurah(n,keep,go,auto){
+  cur=n;$('qlist').style.display='none';$('qread').style.display='block';$('qtitle').textContent=surahName(n);
+  if(!keep){S.last=n;save();P.a.pause();releaseBlobUrl();P.mode=null;P.idx=-1;P.list=[];P.offlineAudio=null;P.offline=false;hlClear();$('dlst').textContent='';scrollTo(0,0)}
+  $('ayahs').textContent=t('loading');var ed='quran-uthmani,ru.kuliev,en.sahih,en.transliteration';
+  if(!navigator.onLine){
+    offlineRequest('surahs','get',n).then(function(saved){
+      if(!saved)throw new Error('Surah is not downloaded');
+      P.offlineReciter=saved.audioReciter||S.rec;P.offlineAudio=!!(saved.audioReciter&&saved.audioCount===saved.data[0].ayahs.length);renderSurah(n,saved.data,go,auto,true)
+    }).catch(function(){$('ayahs').innerHTML=offlineEmpty();$('qtitle').textContent=surahName(n);$('qprev').disabled=true;$('qnext').disabled=true})
+    return
+  }
+  getJSON('https://api.alquran.cloud/v1/surah/'+n+'/editions/'+ed).then(function(j){
+    renderSurah(n,j.data,go,auto,false)
+  }).catch(function(){
+    offlineRequest('surahs','get',n).then(function(saved){
+      if(!saved)throw new Error('Surah is not downloaded');
+      P.offlineReciter=saved.audioReciter||S.rec;P.offlineAudio=!!(saved.audioReciter&&saved.audioCount===saved.data[0].ayahs.length);renderSurah(n,saved.data,go,auto,true)
+    }).catch(function(){$('ayahs').innerHTML='<div class="offline-empty" role="status"><b>'+t(navigator.onLine?'q_fail':'offline_quran_error')+'</b></div>'})
+  })
+}
 function toggles(){document.querySelectorAll('.trn').forEach(function(e){e.style.display=$('tTr').checked?'':'none'});document.querySelectorAll('.tl').forEach(function(e){e.style.display=$('tTl').checked?'':'none'})}
 $('tTr').onchange=toggles;$('tTl').onchange=toggles;
 $('rec').addEventListener('change',function(){S.rec=$('rec').value;save();if(!P.a.paused&&P.idx>=0)playAt(P.idx,P.mode)});
-$('qback').onclick=function(){P.a.pause();P.mode=null;P.idx=-1;hlClear();updateUI();cur=0;$('qread').style.display='none';$('qlist').style.display='block';$('qtitle').textContent=t('surahs')};
+$('qback').onclick=function(){P.a.pause();releaseBlobUrl();P.offlineAudio=false;P.offline=false;$('rec').disabled=false;P.mode=null;P.idx=-1;hlClear();updateUI();cur=0;$('qread').style.display='none';$('qlist').style.display='block';$('qtitle').textContent=t('surahs')};
 $('qprev').onclick=function(){if(cur>1)openSurah(cur-1)};$('qnext').onclick=function(){if(cur<114)openSurah(cur+1)};
-$('dl').addEventListener('click',function(){var url=audioUrl(cur),nm='surah-'+cur+'-'+$('rec').value+'.mp3';$('dlst').textContent=t('dling');
-  fetch(url).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();a.remove();$('dlst').textContent=t('done')})
-  .catch(function(){$('dlst').textContent=t('direct');open(url,'_blank')})});
+$('dl').addEventListener('click',function(){downloadSurah(cur,$('dl'),$('dlst'))});
+var downloadBusy={};
+function markSurahSaved(n,complete){
+  var b=document.querySelector('.surah-download[data-n="'+n+'"]');if(!b)return;
+  var label=t('remove_download');b.disabled=false;b.classList.add('saved');b.textContent=complete?'✓':'T';b.setAttribute('aria-label',label);b.title=label
+}
+function downloadSurah(n,button,status){
+  var msg=status||$('dlst');
+  if(downloadedSurahs[n]){
+    if(!confirm(t('remove_confirm')))return;
+    var saved=downloadedSurahs[n],rec=saved.audioReciter||saved.requestedReciter,removals=rec?saved.data[0].ayahs.map(function(a){return offlineRequest('audio','delete',n+':'+rec+':'+a.numberInSurah)}):[];
+    removals.push(offlineRequest('surahs','delete',n));
+    Promise.all(removals).then(function(){
+      delete downloadedSurahs[n];msg.textContent='';if(surahs)drawSurahs($('qsearch').value);updateReaderDownload()
+    }).catch(function(){msg.textContent=t('storage_error')});
+    return
+  }
+  if(downloadBusy[n])return;
+  if(!navigator.onLine){msg.textContent=t('offline_title');return}
+  downloadBusy[n]=true;if(button)button.disabled=true;msg.textContent=t('downloading_text');
+  getJSON('https://api.alquran.cloud/v1/surah/'+n+'/editions/quran-uthmani,ru.kuliev,en.sahih,en.transliteration').then(function(j){
+    if(!j.data||j.data.length<4)throw new Error('Incomplete Quran data');
+    var saved={id:n,data:j.data,requestedReciter:$('rec').value};
+    return offlineRequest('surahs','put',saved).then(function(){
+      downloadedSurahs[n]=saved;
+      var rec=$('rec').value,dir=EVERYAYAH[rec],ayahs=j.data[0].ayahs,done=0,failed=[];
+      if(!dir)throw new Error('No offline audio source for this reciter');
+      msg.textContent=t('downloading_audio')+' 0/'+ayahs.length;
+      var next=0;
+      function worker(){
+        if(next>=ayahs.length)return Promise.resolve();
+        var a=ayahs[next++],key=n+':'+rec+':'+a.numberInSurah,surah=String(n).padStart(3,'0'),verse=String(a.numberInSurah).padStart(3,'0');
+        return fetch('https://everyayah.com/data/'+dir+'/'+surah+verse+'.mp3').then(function(r){if(!r.ok)throw new Error('Audio download failed');return r.blob()}).then(function(blob){
+          if(!blob.size)throw new Error('Empty audio file');
+          return offlineRequest('audio','put',{id:key,blob:blob})
+        }).then(function(){done++;msg.textContent=t('downloading_audio')+' '+done+'/'+ayahs.length}).catch(function(e){failed.push(e)}).then(worker)
+      }
+      var workers=[];for(var i=0;i<Math.min(4,ayahs.length);i++)workers.push(worker());
+      return Promise.all(workers).then(function(){
+        if(failed.length)return Promise.all(ayahs.map(function(a){return offlineRequest('audio','delete',n+':'+rec+':'+a.numberInSurah)})).then(function(){throw failed[0]});
+        var complete={id:n,data:j.data,requestedReciter:rec,audioReciter:rec,audioCount:ayahs.length};
+        return offlineRequest('surahs','put',complete).then(function(){downloadedSurahs[n]=complete})
+      })
+    })
+  }).then(function(){
+    downloadedSurahs[n].audioReciter=$('rec').value;msg.textContent=t('done');
+    downloadedSurahs[n].audioCount=downloadedSurahs[n].data[0].ayahs.length;markSurahSaved(n,true);updateReaderDownload()
+  }).catch(function(e){
+    msg.textContent=downloadedSurahs[n]?t('download_text_only'):e&&(e.offlineStore||e.name==='QuotaExceededError')?t('storage_error'):t('q_fail');
+    if(downloadedSurahs[n])markSurahSaved(n,false)
+  }).then(function(){
+    delete downloadBusy[n];if(button)button.disabled=false
+  })
+}
 
 /* ===== ОЗВУЧКА ПО АЯТАМ И ПРОВЕРКА ЧТЕНИЯ ===== */
-var P={a:new Audio(),idx:-1,mode:null,list:[]};P.a.preload='auto';
+var P={a:new Audio(),idx:-1,mode:null,list:[],offline:false,offlineAudio:false,offlineReciter:'',blobUrl:null};P.a.preload='auto';
 function ayUrl(num){return'https://cdn.islamic.network/quran/audio/128/'+$('rec').value+'/'+num+'.mp3'}
+function releaseBlobUrl(){if(P.blobUrl){URL.revokeObjectURL(P.blobUrl);P.blobUrl=null}}
 function hlClear(){document.querySelectorAll('.ayah.playing').forEach(function(e){e.classList.remove('playing')})}
 function isPlaying(){return!P.a.paused&&!P.a.ended&&P.idx>=0}
-function playAt(i,mode){if(i<0||i>=P.list.length)return;P.idx=i;P.mode=mode;P.a.src=ayUrl(P.list[i].num);P.a.play().catch(function(){});
+function playAt(i,mode){if(i<0||i>=P.list.length)return;P.idx=i;P.mode=mode;P.a.pause();releaseBlobUrl();
+  if(P.offline){
+    var n=cur,key=n+':'+P.offlineReciter+':'+P.list[i].n;
+    offlineRequest('audio','get',key).then(function(file){
+      if(cur!==n||P.idx!==i)return;
+      if(!file)throw new Error('Downloaded ayah audio is missing');
+      P.blobUrl=URL.createObjectURL(file.blob);P.a.src=P.blobUrl;P.a.play().catch(function(){$('pst').textContent=t('q_fail')})
+    }).catch(function(){$('pst').textContent=t('offline_quran_error')});
+    return
+  }
+  P.a.src=ayUrl(P.list[i].num);P.a.play().catch(function(){});
   if(P.list[i+1]){var pre=new Audio();pre.preload='auto';pre.src=ayUrl(P.list[i+1].num)}}
 function hlSet(){hlClear();if(isPlaying()&&P.list[P.idx]){var el=$('ay'+P.list[P.idx].n);if(el){el.classList.add('playing');if(P.mode==='all')el.scrollIntoView({block:'center',behavior:'smooth'})}}updateUI()}
 function updateUI(){var pl=isPlaying();
@@ -481,10 +659,16 @@ function updateUI(){var pl=isPlaying();
 P.a.addEventListener('play',hlSet);
 P.a.addEventListener('pause',function(){if(!P.a.ended){hlClear();updateUI()}});
 P.a.addEventListener('ended',function(){
-  if(P.mode==='all'){if(P.idx+1<P.list.length)playAt(P.idx+1,'all');else if(cur<114)openSurah(cur+1,false,0,true);else{hlClear();P.mode=null;updateUI()}}
-  else{hlClear();updateUI()}});
-P.a.addEventListener('error',function(){hlClear();updateUI();$('pst').textContent=t('q_fail')});
+  if(P.mode==='all'){if(P.idx+1<P.list.length)playAt(P.idx+1,'all');else if(cur<114&&(!P.offline||downloadedSurahs[cur+1]))openSurah(cur+1,false,0,true);else{hlClear();P.mode=null;P.idx=-1;updateUI()}}
+  else{hlClear();P.mode=null;P.idx=-1;updateUI()}});
+P.a.addEventListener('error',function(){hlClear();P.mode=null;P.idx=-1;updateUI();$('pst').textContent=t('q_fail')});
 $('pa').addEventListener('click',function(){if(!P.list.length)return;
+  if(P.offline){
+    if(!P.offlineAudio)return;
+    if(isPlaying()&&P.mode==='all'){P.a.pause();return}
+    if(P.mode==='all'&&P.idx>=0){P.a.play().catch(function(){$('pst').textContent=t('q_fail')});return}
+    playAt(0,'all');return
+  }
   if(isPlaying()&&P.mode==='all')P.a.pause();
   else if(P.mode==='all'&&P.idx>=0)P.a.play().catch(function(){});
   else playAt(0,'all')});
@@ -591,8 +775,8 @@ function renderHome(){var box=$('wg');if(!box)return;
   var wh=findEv({d:13,len:3},A);if(wh)out+=countW('wht','',t('w_white'),wh,wh.s<=TI&&TI<=wh.e?t('w_white_s'):'');
   var n=(5-new Date().getDay()+7)%7;
   out+=wdg('jmh','',t('w_jumah'),'<div><div class="wb">'+(n===0?t('today'):n+' <small>'+t('d_to')+'</small>')+'</div><div class="ws">'+t('w_jumah_s')+'</div></div>');
-  var ln=S.last||1;
-  out+=wdg('cnt','',t('w_cont'),'<div><div class="wb" style="font-size:28px">'+ln+'. '+(S.lang==='ru'?SR[ln-1]:(surahs?surahs[ln-1].englishName:'Surah '+ln))+'</div><div class="ws">'+t('w_cont_s')+'</div></div>','cont');
+  var ln=S.last||1,lastSurah=surahs&&surahs[ln-1];
+  out+=wdg('cnt','',t('w_cont'),'<div><div class="wb" style="font-size:28px">'+ln+'. '+(S.lang==='ru'?SR[ln-1]:(lastSurah?lastSurah.englishName:'Surah '+ln))+'</div><div class="ws">'+t('w_cont_s')+'</div></div>','cont');
   box.innerHTML=out}
 $('wg').addEventListener('click',function(e){
   var rz=e.target.closest('.rz');
@@ -687,6 +871,7 @@ function ovOne(u,q){var c=new AbortController(),to=setTimeout(function(){c.abort
     .then(function(r){clearTimeout(to);if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){clearTimeout(to);throw e})}
 function loadCell(n,done){
   var c=readCache(n.k);if(c){addMosques(c);mLoaded[n.k]=1;done();return}
+  if(!navigator.onLine){mLoaded[n.k]=1;done();return}
   var S0=n.i*CELL,W0=n.j*CELL,bb=[S0,W0,S0+CELL,W0+CELL].map(function(x){return x.toFixed(4)}).join(','),
   q='[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"]('+bb+');out center qt 300;';
   ovOne(OV[0],q).catch(function(){return ovOne(OV[1],q)}).then(function(j){
@@ -694,6 +879,7 @@ function loadCell(n,done){
       var tg=e.tags||{};recs.push({k:e.type[0]+e.id,lat:lat,lng:lng,n:tg.name||'',nr:tg['name:ru']||'',ne:tg['name:en']||'',a:[tg['addr:street'],tg['addr:housenumber'],tg['addr:city']].filter(Boolean).join(', ')})});
     writeCache(n.k,recs);addMosques(recs);mLoaded[n.k]=1;done()}).catch(function(){mFailN++;done()})}
 function mStatus(){var p=mQueue.length+mActive;
+  if(!navigator.onLine){$('mmsg').textContent=t('offline_map');return}
   $('mmsg').textContent=p?t('loading')+' ('+p+')':(mFailN?t('m_fail'):t('m_found',{n:Object.keys(MS).length}))}
 function pump(){while(mActive<3&&mQueue.length){var n=mQueue.shift();mActive++;(function(n){loadCell(n,function(){mActive--;delete mQ[n.k];pump();mStatus();renderNear()})})(n)}}
 function loadMosques(){if(!MP)return;
@@ -723,7 +909,18 @@ function renderNear(){var box=$('mnear');if(!loc){box.style.display='none';retur
 $('mnear').addEventListener('click',function(e){var r=e.target.closest('.nrow');if(!r||!MP)return;var m=$('mnear')._top[+r.dataset.i];MP.setView([m.lat,m.lng],16);showMosque(m);scrollTo(0,0)});
 $('mme').addEventListener('click',function(){if(loc&&MP){mMoved=false;MP.setView([loc.lat,loc.lng],15)}else startGeo()});
 
-applySettings();applyLang();route();startGeo();
+var lastNetworkState=navigator.onLine;
+function updateNetworkStatus(){
+  var offline=!navigator.onLine,bar=$('networkStatus'),changed=offline!==lastNetworkState;
+  lastNetworkState=navigator.onLine;
+  bar.hidden=!offline;bar.classList.toggle('offline',offline);
+  if(changed&&location.hash==='#quran'&&!cur)loadSurahs();
+  if(changed&&location.hash==='#mosques'&&MP)loadMosques();
+  if(changed&&!offline&&S.city==='auto'&&(!loc||loc.src==='ip'))startGeo()
+}
+addEventListener('online',updateNetworkStatus);addEventListener('offline',updateNetworkStatus);
+if(navigator.serviceWorker&&window.isSecureContext)navigator.serviceWorker.register('../service-worker.js').catch(function(e){console.error('SunMuslim offline shell registration failed',e)});
+applySettings();applyLang();route();startGeo();updateNetworkStatus();
 </script>
 </body>
 </html>

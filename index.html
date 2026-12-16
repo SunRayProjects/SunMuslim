@@ -482,7 +482,7 @@
         </div>
         <aside class="about-note">
           <span class="note-mark" aria-hidden="true">01</span>
-          <p>Сейчас здесь представлен SunMuslim — проект для исламской практики на каждый день. Он уже доступен, но для его работы требуется интернет.</p>
+          <p>Сейчас здесь представлен SunMuslim — проект для исламской практики на каждый день. Некоторые его функции доступны без интернета после загрузки данных.</p>
         </aside>
       </div>
     </section>
@@ -502,10 +502,10 @@
                   <path d="M3 20h18M5 20v-8h14v8M12 3c-2.5 1.8-4 3.6-4 6h8c0-2.4-1.5-4.2-4-6zM12 3V1"/>
                 </svg>
               </span>
-              <span class="status">Доступен сейчас · Нужен интернет</span>
+              <span class="status">Доступен · Есть офлайн-функции</span>
             </div>
             <h3>SunMuslim</h3>
-            <p>Расписание молитв, Коран, компас Киблы, мечети и календарь — исламские инструменты в одном месте. Для работы SunMuslim сейчас требуется интернет.</p>
+            <p>Скачивайте суры для чтения и прослушивания без сети. Календарь и расчёты работают офлайн; для карты мечетей нужен интернет. Для первого посещения и загрузки данных также требуется подключение.</p>
             <a class="project-link" href="./sunmuslim/">Перейти в SunMuslim <span class="arrow" aria-hidden="true">↗</span></a>
           </article>
         </div>
@@ -535,5 +535,12 @@
       </nav>
     </div>
   </footer>
+  <script>
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register('./service-worker.js').catch(function (error) {
+        console.error('Sun Project offline shell registration failed', error);
+      });
+    }
+  </script>
 </body>
 </html>
