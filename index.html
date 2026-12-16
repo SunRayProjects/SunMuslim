@@ -123,6 +123,7 @@ audio{width:100%;margin:8px 0}
 .dot2{background:var(--acc);border:1px solid var(--ink)}.ring2{border:1.5px solid var(--mute)}.ramb{border-radius:3px;background:color-mix(in srgb,var(--acc) 30%,var(--card));border:1px solid var(--line)}
 #mmap{height:min(62vh,560px);min-height:340px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);position:relative;z-index:0}
 .leaflet-container{font:inherit;background:var(--card)}
+.inv .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.5)}
 .leaflet-control-attribution{font-size:10px!important;background:color-mix(in srgb,var(--bg) 80%,transparent)!important;color:var(--mute)!important}.leaflet-control-attribution a{color:var(--mute)!important}
 .leaflet-bar a,.leaflet-bar a:hover{background:var(--card);color:var(--ink);border-color:var(--line)}
 .mk{width:18px;height:18px;border-radius:50%;background:#ffd400;border:2px solid #000;box-shadow:0 1px 4px rgba(0,0,0,.5)}
@@ -652,8 +653,12 @@ var SUNSVG='<svg viewBox="0 0 32 32" width="46" height="46" fill="none" stroke-l
 function hav(a,b,c,d){var R=6371000,p=Math.PI/180,x=Math.sin((c-a)*p/2),y=Math.sin((d-b)*p/2),z=x*x+Math.cos(a*p)*Math.cos(c*p)*y*y;return 2*R*Math.asin(Math.sqrt(z))}
 function fdist(m){return m<1000?Math.round(m)+' '+t('u_m'):(m/1000).toFixed(m<10000?1:0)+' '+t('u_km')}
 function isDarkNow(){return S.theme==='dark'||(S.theme==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
-function setTiles(){if(!MP)return;var u='https://{s}.basemaps.cartocdn.com/'+(isDarkNow()?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png';
-  if(MT&&MT._url===u)return;if(MT)MP.removeLayer(MT);MT=L.tileLayer(u,{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(MP)}
+var CARTO_KEY='cb1_5r58_1_72a2bf69f309ad201fbd7c1c';/* необязательно: бесплатный ключ с carto.com/basemaps/apikey даёт красивую тёмную карту */
+function setTiles(){if(!MP)return;var dk=isDarkNow(),u,at;
+  if(CARTO_KEY){u='https://basemaps.cartocdn.com/rastertiles/'+(dk?'dark_all':'light_all')+'/{z}/{x}/{y}.png?key='+encodeURIComponent(CARTO_KEY);at='© OpenStreetMap contributors © CARTO'}
+  else{u='https://tile.openstreetmap.org/{z}/{x}/{y}.png';at='© OpenStreetMap contributors'}
+  $('mmap').classList.toggle('inv',!CARTO_KEY&&dk);
+  if(MT&&MT._url===u)return;if(MT)MP.removeLayer(MT);MT=L.tileLayer(u,{maxZoom:19,attribution:at}).addTo(MP)}
 if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setTiles)}catch(e){}
 function initMosques(){
   if(MP){setTimeout(function(){MP.invalidateSize()},60);return}
