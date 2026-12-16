@@ -302,11 +302,7 @@
       background: color-mix(in srgb, var(--soft) 48%, var(--bg));
     }
 
-    .project-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
+    .project-grid { display: grid; grid-template-columns: minmax(0, 620px); gap: 18px; }
 
     .project-card {
       min-height: 280px;
@@ -379,8 +375,6 @@
     }
 
     .project-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-    .future-icon { color: var(--mute); font: 500 24px/1 var(--sans); }
 
     .closing {
       display: grid;
@@ -467,9 +461,9 @@
     <section class="hero" id="home">
       <div class="container">
         <div class="hero-content">
-          <p class="eyebrow">Независимые цифровые проекты</p>
+          <p class="eyebrow">Независимые цифровые технологии</p>
           <h1>Мир, который работает <span>без интернета.</span></h1>
-          <p class="hero-copy">Мы хотим создавать полезные технологии, доступные каждому — даже там, где нет сети. Это только начало большого пути.</p>
+          <p class="hero-copy">Наша цель — полезные технологии, которые меньше зависят от постоянного подключения и остаются доступными там, где интернет недоступен.</p>
           <div class="actions">
             <a class="button button-primary" href="#projects">Открыть проекты <span class="arrow" aria-hidden="true">↗</span></a>
             <a class="button button-secondary" href="#about">Узнать о нас</a>
@@ -484,11 +478,11 @@
         <div>
           <p class="section-label">Наша идея</p>
           <h2>Технологии должны быть доступны везде.</h2>
-          <p class="about-copy">Sun Project — это команда и идеи о цифровом мире, который не зависит от постоянного подключения к интернету.</p>
+          <p class="about-copy">Sun Project — идея цифрового мира, в котором полезные инструменты доступны и без постоянного подключения к интернету.</p>
         </div>
         <aside class="about-note">
           <span class="note-mark" aria-hidden="true">01</span>
-          <p>Мы только начинаем. Первый проект уже существует, а следующие будут постепенно воплощать эту идею. Мы открыто рассказываем, что готово сейчас, а что пока в планах.</p>
+          <p>Сейчас здесь представлен SunMuslim — проект для исламской практики на каждый день. Он уже доступен, но для его работы требуется интернет.</p>
         </aside>
       </div>
     </section>
@@ -498,7 +492,7 @@
         <div class="section-heading">
           <p class="section-label">Что мы создаём</p>
           <h2>Наши проекты</h2>
-          <p class="section-intro">Начинаем с одного проекта и со временем будем добавлять новые инструменты — с прицелом на работу без интернета.</p>
+          <p class="section-intro">В каталоге Sun Project представлен SunMuslim — проект с исламскими инструментами на каждый день.</p>
         </div>
         <div class="project-grid">
           <article class="project-card featured" id="sunmuslim">
@@ -508,21 +502,11 @@
                   <path d="M3 20h18M5 20v-8h14v8M12 3c-2.5 1.8-4 3.6-4 6h8c0-2.4-1.5-4.2-4-6zM12 3V1"/>
                 </svg>
               </span>
-              <span class="status">Первый проект · Нужен интернет</span>
+              <span class="status">Доступен сейчас · Нужен интернет</span>
             </div>
             <h3>SunMuslim</h3>
-            <p>Исламские инструменты на каждый день: расписание молитв, Коран, компас Киблы, мечети и календарь. Офлайн-режим — одна из целей будущего развития.</p>
+            <p>Расписание молитв, Коран, компас Киблы, мечети и календарь — исламские инструменты в одном месте. Для работы SunMuslim сейчас требуется интернет.</p>
             <a class="project-link" href="./sunmuslim/">Перейти в SunMuslim <span class="arrow" aria-hidden="true">↗</span></a>
-          </article>
-
-          <article class="project-card" id="sunmaps">
-            <div class="project-top">
-              <span class="project-icon future-icon" aria-hidden="true">⌖</span>
-              <span class="status">В планах</span>
-            </div>
-            <h3>SunMaps</h3>
-            <p>Идея карт, которые помогут ориентироваться и находить нужные места. Мы хотим, чтобы однажды ими можно было пользоваться и без подключения к сети.</p>
-            <a class="project-link" href="#sunmaps">Проект в планах</a>
           </article>
         </div>
       </div>
@@ -534,7 +518,7 @@
           <div>
             <p class="section-label">Большая цель</p>
             <h2>Больше полезного. Меньше зависимости от сети.</h2>
-            <p>Мы только в начале. Следите за развитием Sun Project и загляните в наш первый проект.</p>
+            <p>Познакомьтесь с SunMuslim — проектом, который сейчас представляет Sun Project.</p>
           </div>
           <a class="button" href="./sunmuslim/">Попробовать SunMuslim <span class="arrow" aria-hidden="true">↗</span></a>
         </div>
@@ -545,10 +529,9 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <a class="footer-brand" href="#home">Sun Project</a>
-      <p class="footer-copy">Создаём проекты для более независимого цифрового мира.</p>
+      <p class="footer-copy">Наша цель — более независимый цифровой мир.</p>
       <nav class="footer-links" aria-label="Проекты">
         <a href="./sunmuslim/">SunMuslim</a>
-        <a href="#sunmaps">SunMaps — в планах</a>
       </nav>
     </div>
   </footer>
