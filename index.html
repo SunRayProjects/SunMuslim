@@ -669,35 +669,45 @@ function initMosques(){
   var sun=L.divIcon({className:'',html:SUNSVG,iconSize:[46,46],iconAnchor:[23,23]});
   HOLY.forEach(function(h){L.marker([h.lat,h.lng],{icon:sun,zIndexOffset:1000}).addTo(MP).on('click',function(){showMosque({name:S.lang==='ru'?h.ru:h.en,lat:h.lat,lng:h.lng,holy:true})})});
   MP.on('dragstart',function(){mMoved=true});
-  MP.on('moveend',function(){clearTimeout(mTimer);mTimer=setTimeout(loadMosques,700)});
+  MP.on('moveend',function(){clearTimeout(mTimer);mTimer=setTimeout(loadMosques,350)});
   updateMe();loadMosques();renderNear()}
 function updateMe(){if(!MP||!loc)return;var p=[loc.lat,loc.lng];
   if(!MU)MU=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:900,interactive:false}).addTo(MP);else MU.setLatLng(p);
   if(!mCentered&&!mMoved){mCentered=true;MP.setView(p,14)}
   renderNear()}
-function nameOf(tg){return tg['name:'+S.lang]||tg.name||tg['name:en']||''}
+function mname(m){return m.name||(S.lang==='ru'?(m.nr||m.n||m.ne):(m.ne||m.n||m.nr))||''}
+var CELL=0.04,mLoaded={},mQ={},mQueue=[],mActive=0,mFailN=0,DOTI=null;
+function readCache(k){try{var s=localStorage.getItem('smc_'+k);if(!s)return null;var o=JSON.parse(s);return Date.now()-o.t>6048e5?null:o.d}catch(e){return null}}
+function writeCache(k,d){try{localStorage.setItem('smc_'+k,JSON.stringify({t:Date.now(),d:d}))}catch(e){}}
+function addMosques(arr){if(!DOTI)DOTI=L.divIcon({className:'',html:'<div class="mk"></div>',iconSize:[18,18],iconAnchor:[9,9]});
+  arr.forEach(function(m){if(MS[m.k])return;if(HOLY.some(function(h){return hav(m.lat,m.lng,h.lat,h.lng)<h.r}))return;
+    m.marker=L.marker([m.lat,m.lng],{icon:DOTI}).addTo(MM).on('click',function(){showMosque(m)});MS[m.k]=m})}
+function ovOne(u,q){var c=new AbortController(),to=setTimeout(function(){c.abort()},14000);
+  return fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:c.signal})
+    .then(function(r){clearTimeout(to);if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){clearTimeout(to);throw e})}
+function loadCell(n,done){
+  var c=readCache(n.k);if(c){addMosques(c);mLoaded[n.k]=1;done();return}
+  var S0=n.i*CELL,W0=n.j*CELL,bb=[S0,W0,S0+CELL,W0+CELL].map(function(x){return x.toFixed(4)}).join(','),
+  q='[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"]('+bb+');out center qt 300;';
+  ovOne(OV[0],q).catch(function(){return ovOne(OV[1],q)}).then(function(j){
+    var recs=[];(j.elements||[]).forEach(function(e){var lat=e.lat!=null?e.lat:(e.center&&e.center.lat),lng=e.lon!=null?e.lon:(e.center&&e.center.lon);if(lat==null||lng==null)return;
+      var tg=e.tags||{};recs.push({k:e.type[0]+e.id,lat:lat,lng:lng,n:tg.name||'',nr:tg['name:ru']||'',ne:tg['name:en']||'',a:[tg['addr:street'],tg['addr:housenumber'],tg['addr:city']].filter(Boolean).join(', ')})});
+    writeCache(n.k,recs);addMosques(recs);mLoaded[n.k]=1;done()}).catch(function(){mFailN++;done()})}
+function mStatus(){var p=mQueue.length+mActive;
+  $('mmsg').textContent=p?t('loading')+' ('+p+')':(mFailN?t('m_fail'):t('m_found',{n:Object.keys(MS).length}))}
+function pump(){while(mActive<3&&mQueue.length){var n=mQueue.shift();mActive++;(function(n){loadCell(n,function(){mActive--;delete mQ[n.k];pump();mStatus();renderNear()})})(n)}}
 function loadMosques(){if(!MP)return;
   if(MP.getZoom()<13){$('mmsg').textContent=t('m_zoom');return}
-  if(mBusy){mPend=true;return}
-  var b=MP.getBounds(),bb=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(function(x){return x.toFixed(5)}).join(','),
-  f='["amenity"="place_of_worship"]["religion"="muslim"]('+bb+')',
-  q='[out:json][timeout:25];(node'+f+';way'+f+';relation'+f+';way["building"="mosque"]('+bb+'););out center 500;';
-  mBusy=true;$('mmsg').textContent=t('loading');
-  function post(u){return fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
-  post(OV[0]).catch(function(){return post(OV[1])}).then(function(j){
-    if(Object.keys(MS).length>1500){MM.clearLayers();MS={}}
-    var dot=L.divIcon({className:'',html:'<div class="mk"></div>',iconSize:[18,18],iconAnchor:[9,9]});
-    (j.elements||[]).forEach(function(e){var key=e.type[0]+e.id;if(MS[key])return;
-      var lat=e.lat!=null?e.lat:(e.center&&e.center.lat),lng=e.lon!=null?e.lon:(e.center&&e.center.lon);if(lat==null||lng==null)return;
-      if(HOLY.some(function(h){return hav(lat,lng,h.lat,h.lng)<h.r}))return;
-      var m={lat:lat,lng:lng,tags:e.tags||{}};m.name=nameOf(m.tags);
-      m.marker=L.marker([lat,lng],{icon:dot}).addTo(MM).on('click',function(){showMosque(m)});MS[key]=m});
-    $('mmsg').textContent=t('m_found',{n:Object.keys(MS).length});renderNear()})
-  .catch(function(){$('mmsg').textContent=t('m_fail')})
-  .then(function(){mBusy=false;if(mPend){mPend=false;loadMosques()}})}
-function showMosque(m){var tg=m.tags||{},addr=[tg['addr:street'],tg['addr:housenumber'],tg['addr:city']].filter(Boolean).join(', '),box=$('minfo');
+  var b=MP.getBounds(),c=MP.getCenter(),i0=Math.floor(b.getSouth()/CELL),i1=Math.floor(b.getNorth()/CELL),j0=Math.floor(b.getWest()/CELL),j1=Math.floor(b.getEast()/CELL);
+  if((i1-i0+1)*(j1-j0+1)>16){$('mmsg').textContent=t('m_zoom');return}
+  if(Object.keys(MS).length>2500){MM.clearLayers();MS={};mLoaded={}}
+  if(!mActive&&!mQueue.length)mFailN=0;
+  var need=[];for(var i=i0;i<=i1;i++)for(var j=j0;j<=j1;j++){var k=i+'_'+j;if(mLoaded[k]||mQ[k])continue;need.push({i:i,j:j,k:k,d:Math.abs((i+.5)*CELL-c.lat)+Math.abs((j+.5)*CELL-c.lng)})}
+  need.sort(function(a,b){return a.d-b.d}).forEach(function(n){mQ[n.k]=1;mQueue.push(n)});
+  pump();mStatus()}
+function showMosque(m){var addr=m.a||'',box=$('minfo');
   box.style.display='block';
-  box.innerHTML='<div class="hd" style="font-size:20px">'+esc(m.name||t('m_unnamed'))+'</div>'+(m.holy?'<div class="mute">'+t('m_holy')+'</div>':'')+(addr?'<div class="mute">'+esc(addr)+'</div>':'')
+  box.innerHTML='<div class="hd" style="font-size:20px">'+esc(mname(m)||t('m_unnamed'))+'</div>'+(m.holy?'<div class="mute">'+t('m_holy')+'</div>':'')+(addr?'<div class="mute">'+esc(addr)+'</div>':'')
     +(loc?'<div class="mute">'+t('m_dist_you',{d:fdist(hav(loc.lat,loc.lng,m.lat,m.lng))})+'</div>':'')
     +'<p style="margin:10px 0 0"><a class="btnl" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+m.lat+','+m.lng+'">'+t('m_route')+'</a></p>';
   if(MP)MP.panTo([m.lat,m.lng])}
@@ -708,7 +718,7 @@ function renderNear(){var box=$('mnear');if(!loc){box.style.display='none';retur
   var top=all.slice(0,10);if(!top.length||top[0].d>60000&&!MS.length){}
   box.style.display='block';
   box.innerHTML='<div class="wt" style="margin-bottom:6px;font:600 12px \'IBM Plex Sans\';letter-spacing:.1em;text-transform:uppercase;opacity:.65">'+t('m_near')+'</div>'+top.map(function(m,i){
-    return'<div class="row item nrow" data-i="'+i+'"><span>'+(m.holy?'☀ ':'● ')+esc(m.name||t('m_unnamed'))+'</span><span class="mute">'+fdist(m.d)+'</span></div>'}).join('');
+    return'<div class="row item nrow" data-i="'+i+'"><span>'+(m.holy?'☀ ':'● ')+esc(mname(m)||t('m_unnamed'))+'</span><span class="mute">'+fdist(m.d)+'</span></div>'}).join('');
   box._top=top}
 $('mnear').addEventListener('click',function(e){var r=e.target.closest('.nrow');if(!r||!MP)return;var m=$('mnear')._top[+r.dataset.i];MP.setView([m.lat,m.lng],16);showMosque(m);scrollTo(0,0)});
 $('mme').addEventListener('click',function(){if(loc&&MP){mMoved=false;MP.setView([loc.lat,loc.lng],15)}else startGeo()});
